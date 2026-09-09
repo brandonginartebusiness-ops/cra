@@ -65,8 +65,11 @@ const nextConfig: NextConfig = {
   // route. CSP is now ENFORCING (below). It was shipped Report-Only first and
   // tuned against live-site violation reports (a Playwright sweep of /, /contact,
   // /es, /services/storm-hurricane, /areas/miami on 2026-07-03 surfaced only the
-  // GA4 www.google.com/g/collect beacon, since whitelisted). report-uri/report-to
-  // are kept so violations keep being reported after enforcement.
+  // GA4 www.google.com/g/collect beacon, since whitelisted). That sweep was NOT
+  // exhaustive — see the connect-src note below for two more GA4 beacon hosts it
+  // missed, which were then blocked in production from 2026-07-03 to 2026-09-09.
+  // report-uri/report-to are kept so violations keep being reported after
+  // enforcement.
   // HSTS preload/includeSubDomains stay omitted pending review.
   async headers() {
     return [
@@ -109,7 +112,9 @@ const CSP = [
   // inline runtime; 'unsafe-eval' covers libraries that compile at runtime.
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://analytics.tiktok.com https://www.clarity.ms https://cdn.callrail.com https://va.vercel-scripts.com https://www.googleadservices.com https://googleads.g.doubleclick.net",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://www.facebook.com https://*.cdninstagram.com https://*.fbcdn.net https://images.unsplash.com https://www.google-analytics.com https://www.googletagmanager.com https://*.clarity.ms https://analytics.tiktok.com https://googleads.g.doubleclick.net https://www.google.com",
+  // *.g.doubleclick.net / analytics.google.com also appear here because GA4 falls
+  // back to an image beacon when fetch/sendBeacon is unavailable.
+  "img-src 'self' data: blob: https://www.facebook.com https://*.cdninstagram.com https://*.fbcdn.net https://images.unsplash.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.g.doubleclick.net https://www.googletagmanager.com https://*.clarity.ms https://analytics.tiktok.com https://www.google.com",
   "font-src 'self' data:",
   // The fh-*.ecs.us-west-2.on.aws origin is the Meta Conversions API Gateway
   // endpoint from pixel 939105465792094's config — fbevents.js dual-sends events
@@ -120,7 +125,16 @@ const CSP = [
   // fbevents/gtag beacons user_engagement events to — confirmed as the only
   // connect-src violation in the 2026-07-03 live Playwright sweep. Not covered by
   // *.google-analytics.com, so it's listed explicitly.
-  "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://www.google.com https://connect.facebook.net https://www.facebook.com https://analytics.tiktok.com https://*.clarity.ms https://api.callrail.com https://cdn.callrail.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://fh-118116076e9a4c2a96a99fbb70bea2a0.ecs.us-west-2.on.aws",
+  //
+  // 2026-09-09: that sweep MISSED two more GA4 beacon hosts, and enforcing CSP
+  // has been silently dropping them since. Confirmed live on / via Lighthouse
+  // (Chrome Issues panel: issueType "Content security policy") —
+  //   analytics.google.com/g/collect      → "Fetch API cannot load" (blocked)
+  //   stats.g.doubleclick.net/g/collect   → blocked (Google Signals)
+  // Both are documented GA4 transport hosts. Note a CSP wildcard requires at
+  // least one subdomain label, so `*.analytics.google.com` does NOT match the
+  // bare `analytics.google.com` — both forms are listed deliberately.
+  "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.g.doubleclick.net https://www.googletagmanager.com https://www.google.com https://connect.facebook.net https://www.facebook.com https://analytics.tiktok.com https://*.clarity.ms https://api.callrail.com https://cdn.callrail.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://fh-118116076e9a4c2a96a99fbb70bea2a0.ecs.us-west-2.on.aws",
   "frame-src 'self' https://www.facebook.com https://td.doubleclick.net",
   "worker-src 'self' blob:",
   "report-uri /api/csp-report",
