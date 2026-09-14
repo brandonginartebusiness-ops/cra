@@ -35,6 +35,18 @@ const simpleLinks = [
   { label: "FAQ", href: "/faq" },
 ];
 
+const spanishServiceLinks = [
+  { label: "Tipos de reclamación", href: "/es#services" },
+  { label: "Fotos de inspecciones", href: "/es#project-photos" },
+  { label: "Resultados de clientes", href: "/es#results" },
+];
+const spanishSimpleLinks = [
+  { label: "Proceso", href: "/es#process" },
+  { label: "Nosotros", href: "/es#about" },
+  { label: "Reseñas", href: "/es#reviews" },
+  { label: "Preguntas", href: "/es#faq" },
+];
+
 function Chevron({ open }: { open: boolean }) {
   return (
     <svg
@@ -217,6 +229,12 @@ export default function Navbar() {
   const [mobileGroup, setMobileGroup] = useState<string | null>(null); // mobile accordion
   const [previousPathname, setPreviousPathname] = useState<string | null>(null);
   const pathname = usePathname();
+  const isEs = pathname === "/es" || pathname.startsWith("/es/");
+  const localizedServices = isEs ? spanishServiceLinks : serviceLinks;
+  const localizedAreas = isEs
+    ? areaLinks.map((area) => ({ ...area, label: `${area.label} (en inglés)` }))
+    : areaLinks;
+  const localizedLinks = isEs ? spanishSimpleLinks : simpleLinks;
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
@@ -276,7 +294,7 @@ export default function Navbar() {
         }`}
       >
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-          <Link href="/" aria-label="Home">
+          <Link href={isEs ? "/es" : "/"} aria-label={isEs ? "Inicio" : "Home"}>
             <Image
               src="/brand_assets/logo.png"
               alt="Claim Remedy Adjusters"
@@ -289,24 +307,29 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop links */}
-          <ul className="hidden lg:flex items-center gap-5">
+          <ul
+            className="hidden lg:flex items-center gap-5"
+            onClick={(event) => {
+              if (isEs && (event.target as HTMLElement).closest("a")) setOpenMenu(null);
+            }}
+          >
             <Dropdown
               openMenu={openMenu} setOpenMenu={setOpenMenu} isActive={isActive} linkClass={linkClass}
               id="services"
-              label="Services"
-              items={serviceLinks}
-              allHref="/services"
-              allLabel="All services"
+              label={isEs ? "Servicios" : "Services"}
+              items={localizedServices}
+              allHref={isEs ? "/es#services" : "/services"}
+              allLabel={isEs ? "Todos los servicios" : "All services"}
             />
             <Dropdown
               openMenu={openMenu} setOpenMenu={setOpenMenu} isActive={isActive} linkClass={linkClass}
               id="areas"
-              label="Areas"
-              items={areaLinks}
+              label={isEs ? "Zonas" : "Areas"}
+              items={localizedAreas}
               allHref="/areas"
-              allLabel={`View all ${cities.length} areas`}
+              allLabel={isEs ? `Ver las ${cities.length} zonas (en inglés)` : `View all ${cities.length} areas`}
             />
-            {simpleLinks.map((l) => (
+            {localizedLinks.map((l) => (
               <li key={l.href}>
                 <Link
                   prefetch={false}
@@ -324,10 +347,10 @@ export default function Navbar() {
             <LangToggle />
             <Link
                   prefetch={false}
-              href="/contact"
+              href={isEs ? "/es/contact" : "/contact"}
               className="hidden sm:inline-flex items-center gap-2 bg-[#2563eb] text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:opacity-90 hover:-translate-y-0.5 transition-[opacity,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
             >
-              Free Claim Review
+              {isEs ? "Evaluación gratis" : "Free Claim Review"}
             </Link>
 
             {/* Hamburger */}
@@ -335,7 +358,7 @@ export default function Navbar() {
               ref={menuTriggerRef}
               onClick={() => setOpen(!open)}
               className="lg:hidden flex flex-col gap-1.5 p-2 min-h-[44px] min-w-[44px] items-center justify-center cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
-              aria-label={open ? "Close menu" : "Open menu"}
+              aria-label={isEs ? (open ? "Cerrar menú" : "Abrir menú") : (open ? "Close menu" : "Open menu")}
               aria-expanded={open}
               aria-controls="mobile-menu"
             >
@@ -360,6 +383,12 @@ export default function Navbar() {
       <div
         id="mobile-menu"
         ref={drawerRef}
+        onClick={(event) => {
+          if (isEs && (event.target as HTMLElement).closest("a")) {
+            setOpen(false);
+            setMobileGroup(null);
+          }
+        }}
         aria-hidden={!open}
         inert={!open}
         className={`fixed inset-0 z-40 bg-[#1a1a2e] overflow-y-auto transition-opacity duration-300 lg:hidden ${
@@ -371,20 +400,20 @@ export default function Navbar() {
           <MobileGroup
             mobileGroup={mobileGroup} setMobileGroup={setMobileGroup} isActive={isActive}
             id="services"
-            label="Services"
-            items={serviceLinks}
-            allHref="/services"
-            allLabel="All services"
+            label={isEs ? "Servicios" : "Services"}
+            items={localizedServices}
+            allHref={isEs ? "/es#services" : "/services"}
+            allLabel={isEs ? "Todos los servicios" : "All services"}
           />
           <MobileGroup
             mobileGroup={mobileGroup} setMobileGroup={setMobileGroup} isActive={isActive}
             id="areas"
-            label="Areas"
-            items={areaLinks}
+            label={isEs ? "Zonas" : "Areas"}
+            items={localizedAreas}
             allHref="/areas"
-            allLabel={`View all ${cities.length} areas`}
+            allLabel={isEs ? `Ver las ${cities.length} zonas (en inglés)` : `View all ${cities.length} areas`}
           />
-          {simpleLinks.map((l) => (
+          {localizedLinks.map((l) => (
             <li key={l.href}>
               <Link
                   prefetch={false}
@@ -407,7 +436,7 @@ export default function Navbar() {
           href="tel:+13057331670"
           className="mt-10 inline-flex items-center justify-center bg-[#2563eb] text-white font-semibold py-4 rounded-full text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
         >
-          Call Now
+          {isEs ? "Llamar ahora" : "Call Now"}
         </a>
         </div>
       </div>

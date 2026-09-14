@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import EsHero from "@/components/sections/EsHero";
 import EsContact from "@/components/sections/EsContact";
+import EsHomeSections from "@/components/sections/EsHomeSections";
 import { getDict } from "@/i18n/dictionaries";
 
 const meta = getDict("es").meta;
@@ -23,9 +24,10 @@ export const metadata: Metadata = {
 
 export default function EsHome() {
   return (
-    <>
+    <div className="home-page">
       <EsHero />
+      <EsHomeSections />
       <EsContact />
-    </>
+    </div>
   );
 }

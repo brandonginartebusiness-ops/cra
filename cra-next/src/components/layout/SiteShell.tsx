@@ -13,7 +13,7 @@ import MotionProvider from "@/components/ui/MotionProvider";
 // Everything that lives inside <body>, shared by both root layouts so the only
 // difference between the English `(site)` and Spanish `(es)` roots is the
 // <html lang> attribute and the default metadata.
-export default function SiteShell({ children }: { children: React.ReactNode }) {
+export default function SiteShell({ children, locale = "en" }: { children: React.ReactNode; locale?: "en" | "es" }) {
   return (
     <>
       <TrackingScripts />
@@ -22,7 +22,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:bg-[#3b82f6] focus:text-white focus:rounded-lg focus:text-sm focus:font-semibold"
       >
-        Skip to content
+        {locale === "es" ? "Saltar al contenido" : "Skip to content"}
       </a>
       <LocalBusinessSchema />
       <MotionProvider>
@@ -31,7 +31,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
           <TransitionWrapper>{children}</TransitionWrapper>
         </main>
         <Footer />
-        <WhatsAppFAB />
+        <WhatsAppFAB locale={locale} />
         <ChatWidget />
       </MotionProvider>
       <Analytics />

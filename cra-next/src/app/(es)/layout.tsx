@@ -50,7 +50,7 @@ export default function EsRootLayout({
   return (
     <html lang="es-US" className={`${fontVariables} overflow-x-hidden`}>
       <body className="overflow-x-clip pb-20 md:pb-0">
-        <SiteShell>{children}</SiteShell>
+        <SiteShell locale="es">{children}</SiteShell>
       </body>
     </html>
   );

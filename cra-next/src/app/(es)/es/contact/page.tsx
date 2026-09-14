@@ -21,9 +21,10 @@ export const metadata: Metadata = {
 
 export default function EsContactPage() {
   return (
-    <>
-      <EsContact headingAs="h1" />
+    <div className="pt-24">
+      <h1 className="sr-only">Contacte a un ajustador público en Miami — Revisión gratuita de su reclamo</h1>
       <EsContactForm />
-    </>
+      <EsContact />
+    </div>
   );
 }

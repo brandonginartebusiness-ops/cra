@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { services } from "@/data/services";
 import { cities } from "@/data/cities";
 
@@ -14,6 +17,22 @@ const COMPANY_LINKS: [string, string][] = [
 
 const LEGAL_LINKS: [string, string][] = [
   ["Privacy Policy", "/privacy"],
+];
+
+const SPANISH_COMPANY_LINKS: [string, string][] = [
+  ["Proceso", "/es#process"],
+  ["Nosotros", "/es#about"],
+  ["Reseñas", "/es#reviews"],
+  ["¿Necesito un ajustador público? (en inglés)", "/do-i-need-a-public-adjuster"],
+  ["Preguntas frecuentes", "/es#faq"],
+  ["Contacto", "/es/contact"],
+];
+
+const SPANISH_SERVICE_LINKS: [string, string][] = [
+  ["Tipos de reclamación", "/es#services"],
+  ["Fotos de inspecciones", "/es#project-photos"],
+  ["Resultados de clientes", "/es#results"],
+  ["Honorarios", "/es#pricing"],
 ];
 
 // Top service areas surfaced in the footer (full list lives on /areas).
@@ -75,9 +94,13 @@ function FooterColumn({
 }
 
 export default function Footer() {
-  const serviceLinks = services.map((s) => [s.title, s.href] as [string, string]);
+  const pathname = usePathname();
+  const isEs = pathname === "/es" || pathname.startsWith("/es/");
+  const serviceLinks = isEs
+    ? SPANISH_SERVICE_LINKS
+    : services.map((s) => [s.title, s.href] as [string, string]);
   const areaLinks = footerCities.map(
-    (c) => [c.city, `/areas/${c.slug}`] as [string, string]
+    (c) => [isEs ? `${c.city} (en inglés)` : c.city, `/areas/${c.slug}`] as [string, string]
   );
 
   return (
@@ -95,28 +118,30 @@ export default function Footer() {
               style={{ height: 36, width: "auto", maxWidth: 160 }}
             />
             <p className="text-xs text-white/70 leading-relaxed max-w-[220px]">
-              Licensed Florida public adjusters. We fight for homeowners — never insurance companies. No recovery, no fee.
+              {isEs
+                ? "Ajustadores públicos con licencia en Florida. Defendemos a los propietarios, nunca a las aseguradoras. Si no recuperamos, no cobramos."
+                : "Licensed Florida public adjusters. We fight for homeowners — never insurance companies. No recovery, no fee."}
             </p>
           </div>
 
           <FooterColumn
-            heading="Services"
+            heading={isEs ? "Servicios" : "Services"}
             links={serviceLinks}
-            allHref="/services"
-            allLabel="All services"
+            allHref={isEs ? "/es#services" : "/services"}
+            allLabel={isEs ? "Todos los servicios" : "All services"}
           />
           <FooterColumn
-            heading="Service Areas"
+            heading={isEs ? "Zonas de servicio" : "Service Areas"}
             links={areaLinks}
             allHref="/areas"
-            allLabel="All areas"
+            allLabel={isEs ? "Todas las zonas (en inglés)" : "All areas"}
           />
-          <FooterColumn heading="Company" links={COMPANY_LINKS} />
+          <FooterColumn heading={isEs ? "Empresa" : "Company"} links={isEs ? SPANISH_COMPANY_LINKS : COMPANY_LINKS} />
 
           {/* Contact + Legal */}
           <div className="min-w-0 flex flex-col gap-6">
             <div>
-              <p className={headingClass}>Contact</p>
+              <p className={headingClass}>{isEs ? "Contacto" : "Contact"}</p>
               <ul className="flex flex-col gap-2 text-sm text-white/70">
                 <li>
                   <a href="tel:+13057331670" className={linkClass}>
@@ -132,7 +157,10 @@ export default function Footer() {
                 <li>Miami Lakes, FL 33016</li>
               </ul>
             </div>
-            <FooterColumn heading="Legal" links={LEGAL_LINKS} />
+            <FooterColumn
+              heading="Legal"
+              links={isEs ? [["Política de privacidad (en inglés)", "/privacy"]] : LEGAL_LINKS}
+            />
           </div>
         </div>
 
@@ -167,11 +195,14 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="border-t border-white/10 pt-4 flex flex-col gap-3">
           <p className="text-[length:calc(11px*var(--cra-type-scale))] text-white/70 leading-relaxed max-w-4xl">
-            <strong className="text-white/60">Disclaimer:</strong> Case results referenced on this website (including any specific recovery amounts) describe outcomes for individual clients in specific circumstances. Individual case results vary based on the facts of the claim, the insurance policy, applicable law, and other factors. Past results do not guarantee future outcomes. This website does not provide legal advice. No attorney-client relationship is created by use of this site.
+            <strong className="text-white/60">{isEs ? "Aviso:" : "Disclaimer:"}</strong>{" "}
+            {isEs
+              ? "Los resultados de casos mencionados en este sitio (incluidos los montos específicos recuperados) corresponden a clientes individuales en circunstancias particulares. Los resultados varían según los hechos de la reclamación, la póliza de seguro, la legislación aplicable y otros factores. Los resultados anteriores no garantizan resultados futuros. Este sitio no ofrece asesoramiento legal. El uso de este sitio no crea una relación entre abogado y cliente."
+              : "Case results referenced on this website (including any specific recovery amounts) describe outcomes for individual clients in specific circumstances. Individual case results vary based on the facts of the claim, the insurance policy, applicable law, and other factors. Past results do not guarantee future outcomes. This website does not provide legal advice. No attorney-client relationship is created by use of this site."}
           </p>
           <div className="flex flex-col sm:flex-row justify-between items-center gap-1 text-xs text-white/70">
-            <p>&copy; {new Date().getFullYear()} Claim Remedy Adjusters. All rights reserved.</p>
-            <p>License W549958 &mdash; Licensed Florida Public Adjuster</p>
+            <p>&copy; {new Date().getFullYear()} Claim Remedy Adjusters. {isEs ? "Todos los derechos reservados." : "All rights reserved."}</p>
+            <p>{isEs ? "Licencia W549958 — Ajustador público con licencia en Florida" : "License W549958 — Licensed Florida Public Adjuster"}</p>
           </div>
         </div>
       </div>

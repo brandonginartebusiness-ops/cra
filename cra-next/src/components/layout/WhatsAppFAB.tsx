@@ -2,6 +2,7 @@
 
 export const WA_LINK =
   "https://wa.me/13057331670?text=Hi%20Claim%20Remedy%2C%20I%27d%20like%20to%20book%20a%20free%20consultation.";
+export const WA_LINK_ES = `https://wa.me/13057331670?text=${encodeURIComponent("Hola Claim Remedy, quisiera agendar una consulta gratis.")}`;
 
 export function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -14,14 +15,14 @@ export function WhatsAppIcon({ className }: { className?: string }) {
 // Desktop only — on mobile the WhatsApp entry point lives inside the merged
 // contact launcher in ChatWidget.tsx (see that file for why: two permanently
 // pinned 56px circles ate too much of small viewports).
-export default function WhatsAppFAB() {
+export default function WhatsAppFAB({ locale = "en" }: { locale?: "en" | "es" }) {
   return (
     <div className="floating-cta hidden md:block fixed bottom-6 left-6 z-50 w-14 h-14">
       <a
-        href={WA_LINK}
+        href={locale === "es" ? WA_LINK_ES : WA_LINK}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
+        aria-label={locale === "es" ? "Chatear por WhatsApp" : "Chat on WhatsApp"}
         className="relative w-14 h-14 rounded-full bg-[#25d366] text-cra-navy shadow-[0_4px_24px_rgba(37,211,102,0.35)] flex items-center justify-center hover:scale-105 hover:opacity-90 transition-transform duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25d366]/60"
       >
         <WhatsAppIcon className="w-6 h-6" />

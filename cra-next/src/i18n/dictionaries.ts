@@ -344,7 +344,7 @@ const es: Dict = {
     emailSub: "Envíe detalles del reclamo, fotos o documentos de la póliza",
     addrTitle: "Oficina en Miami Lakes",
     addrSub: "7900 Oak Ln, Suite 400, Miami Lakes, FL 33016",
-    formHeading: "O envíe una solicitud de revisión de reclamo",
+    formHeading: "Hablemos de su reclamo.",
     formSub: "Complete el formulario y nuestro equipo le llamará dentro de una hora.",
   },
   nav: {

@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import StickyMobileCTA from "@/components/layout/StickyMobileCTA";
 import { usePathname } from "next/navigation";
-import { WA_LINK, WhatsAppIcon } from "@/components/layout/WhatsAppFAB";
+import { WA_LINK, WA_LINK_ES, WhatsAppIcon } from "@/components/layout/WhatsAppFAB";
 
 interface Message {
   role: "user" | "assistant";
@@ -76,13 +76,14 @@ export default function ChatWidget() {
         setMessages([
           {
             role: "assistant",
-            content:
-              "Home damaged? I can help — whether you were lowballed, denied, or just don't know where to start. What's going on?",
+            content: spanish
+              ? "¿Daños en su propiedad? Puedo orientarle si recibió una oferta baja, le negaron el reclamo o no sabe por dónde empezar. ¿Qué ocurrió?"
+              : "Home damaged? I can help — whether you were lowballed, denied, or just don't know where to start. What's going on?",
           },
         ]);
       }, 300);
     }
-  }, [open, messages.length]);
+  }, [open, messages.length, spanish]);
 
   // Scroll to bottom on new message
   useEffect(() => {
@@ -134,7 +135,7 @@ export default function ChatWidget() {
         ...newMessages,
         {
           role: "assistant",
-          content: data.reply ?? data.error ?? "Something went wrong. Please try again.",
+          content: data.reply ?? data.error ?? (spanish ? "Ocurrió un error. Inténtelo de nuevo." : "Something went wrong. Please try again."),
         },
       ]);
     } catch {
@@ -142,7 +143,7 @@ export default function ChatWidget() {
         ...newMessages,
         {
           role: "assistant",
-          content: "Connection issue. Please try again or call us at (305) 733-1670.",
+          content: spanish ? "Problema de conexión. Inténtelo de nuevo o llámenos al (305) 733-1670." : "Connection issue. Please try again or call us at (305) 733-1670.",
         },
       ]);
     } finally {
@@ -187,7 +188,7 @@ export default function ChatWidget() {
         <button
           ref={desktopTriggerRef}
           onClick={() => setOpen(!open)}
-          aria-label={open ? "Close chat" : "Open chat"}
+          aria-label={open ? (spanish ? "Cerrar chat" : "Close chat") : (spanish ? "Abrir chat" : "Open chat")}
           className="relative w-14 h-14 rounded-full bg-[#2563eb] text-white shadow-[0_4px_24px_rgba(37,99,235,0.35)] flex items-center justify-center hover:scale-105 hover:opacity-90 transition-transform duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
         >
           <ToggleIcon closed={open} />
@@ -214,7 +215,7 @@ export default function ChatWidget() {
             <>
               <m.a
                 key="wa-pill"
-                href={WA_LINK}
+                href={spanish ? WA_LINK_ES : WA_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
                 initial={{ opacity: 0, y: 8 }}
@@ -249,7 +250,7 @@ export default function ChatWidget() {
                     />
                   </svg>
                 </span>
-                Chat with us
+                {spanish ? "Chatee con nosotros" : "Chat with us"}
               </m.button>
             </>
           )}
@@ -267,7 +268,7 @@ export default function ChatWidget() {
             transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
             id="claim-chat"
             role="dialog"
-            aria-label="Claim Remedy AI chat"
+            aria-label={spanish ? "Chat de Claim Remedy AI" : "Claim Remedy AI chat"}
             className="floating-cta fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-3 md:bottom-24 md:right-6 z-50 w-[360px] max-w-[calc(100vw-1.5rem)] flex flex-col rounded-2xl overflow-hidden shadow-[0_8px_48px_rgba(0,0,0,0.14)] border border-[#1a1a2e]/10"
             style={{ height: "min(540px, calc(100dvh - 10rem))" }}
           >
@@ -280,15 +281,15 @@ export default function ChatWidget() {
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#1a1a2e] leading-none">Claim Remedy AI</p>
-                <p className="text-xs text-[#0d9488] mt-0.5">Free claim guidance · No obligation</p>
+                <p className="text-xs text-[#0d9488] mt-0.5">{spanish ? "Orientación gratuita · Sin compromiso" : "Free claim guidance · No obligation"}</p>
               </div>
               <div className="ml-auto flex items-center gap-1.5">
-                <button type="button" aria-label="Close chat panel" onClick={() => { setOpen(false); desktopTriggerRef.current?.focus(); mobileTriggerRef.current?.focus(); }} className="flex h-11 w-11 items-center justify-center rounded-lg text-cra-text">×</button>
+                <button type="button" aria-label={spanish ? "Cerrar panel de chat" : "Close chat panel"} onClick={() => { setOpen(false); desktopTriggerRef.current?.focus(); mobileTriggerRef.current?.focus(); }} className="flex h-11 w-11 items-center justify-center rounded-lg text-cra-text">×</button>
               </div>
             </div>
 
             {/* Messages */}
-            <div role="log" aria-label="Chat messages" className="flex-1 overflow-y-auto bg-[#faf8f5] px-4 py-4 flex flex-col gap-3">
+            <div role="log" aria-label={spanish ? "Mensajes del chat" : "Chat messages"} className="flex-1 overflow-y-auto bg-[#faf8f5] px-4 py-4 flex flex-col gap-3">
               {messages.map((msg, i) => (
                 <div
                   key={i}
@@ -335,8 +336,8 @@ export default function ChatWidget() {
                   e.target.style.height = Math.min(e.target.scrollHeight, 96) + "px";
                 }}
                 onKeyDown={handleKey}
-                placeholder="Ask about your claim..."
-                aria-label="Ask about your claim"
+                placeholder={spanish ? "Pregunte sobre su reclamo..." : "Ask about your claim..."}
+                aria-label={spanish ? "Pregunte sobre su reclamo" : "Ask about your claim"}
                 rows={1}
                 className="flex-1 resize-none bg-[#ffffff] border border-[#1a1a2e]/10 rounded-xl px-3.5 py-2.5 text-sm text-[#1a1a2e] placeholder-[#8888a0] focus:outline-none focus:border-[#2563eb] transition-colors leading-relaxed"
                 style={{ maxHeight: 96 }}
@@ -345,7 +346,7 @@ export default function ChatWidget() {
                 onClick={handleSend}
                 disabled={!input.trim() || loading}
                 className="flex-shrink-0 w-9 h-9 rounded-xl bg-[#2563eb] text-white flex items-center justify-center disabled:opacity-40 hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
-                aria-label="Send"
+                aria-label={spanish ? "Enviar" : "Send"}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.269 20.876L5.999 12zm0 0h7.5" />
