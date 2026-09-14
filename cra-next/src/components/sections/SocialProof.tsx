@@ -40,7 +40,7 @@ export default function SocialProof() {
           variants={fadeInUp}
           className="flex flex-col items-center text-center mb-10"
         >
-          <span className="inline-flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-[#8888a0] mb-3">
+          <span className="inline-flex items-center gap-2 text-[length:calc(0.7rem*var(--cra-type-scale))] font-semibold uppercase tracking-[0.22em] text-[#8888a0] mb-3">
             Social proof
           </span>
           <h2 className="font-bebas text-4xl md:text-5xl lg:text-6xl text-cra-text leading-none tracking-tight">
@@ -60,7 +60,7 @@ export default function SocialProof() {
           <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-8 lg:gap-10 p-8 lg:p-10">
             {/* Left: big rating */}
             <div className="flex flex-col items-center lg:items-start lg:border-r lg:border-[#1a1a2e]/10 lg:pr-10">
-              <div className="font-bebas text-7xl lg:text-[7rem] text-[#1a1a2e] leading-none">
+              <div className="font-bebas text-7xl lg:text-[length:calc(7rem*var(--cra-type-scale))] text-[#1a1a2e] leading-none">
                 5.0
               </div>
               <StarRating className="text-xl mt-2" />
@@ -80,7 +80,7 @@ export default function SocialProof() {
 
             {/* Right: recoveries bar chart */}
             <div className="min-w-0">
-              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[#8888a0] mb-4">
+              <p className="text-[length:calc(0.7rem*var(--cra-type-scale))] font-semibold uppercase tracking-[0.18em] text-[#8888a0] mb-4">
                 Recent recoveries by claim type
               </p>
               <div className="flex flex-col gap-3.5">
@@ -121,7 +121,7 @@ export default function SocialProof() {
 
           {/* Chip row */}
           <div className="px-8 lg:px-10 pb-7 border-t border-[#1a1a2e]/8">
-            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[#8888a0] pt-6 pb-3">
+            <p className="text-[length:calc(0.7rem*var(--cra-type-scale))] font-semibold uppercase tracking-[0.18em] text-[#8888a0] pt-6 pb-3">
               5.0 across every claim type
             </p>
             <div className="flex flex-wrap gap-2">
@@ -153,7 +153,7 @@ export default function SocialProof() {
                       <p className="text-sm font-semibold text-[#1a1a2e] leading-tight truncate">
                         {r.author}
                       </p>
-                      <p className="text-[0.7rem] text-[#8888a0] leading-tight mt-0.5">
+                      <p className="text-[length:calc(0.7rem*var(--cra-type-scale))] text-[#8888a0] leading-tight mt-0.5">
                         {r.timeAgo}
                       </p>
                     </div>

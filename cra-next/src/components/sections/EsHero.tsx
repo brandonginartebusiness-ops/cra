@@ -22,7 +22,7 @@ export default function EsHero() {
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-14 pt-28 pb-14 lg:pt-36 grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">
         {/* LEFT — copy + trust */}
         <div className="flex flex-col items-start text-left">
-          <div className="hero-fade inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-full bg-white/5 border border-white/12 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-[#c0c0d0]">
+          <div className="hero-fade inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-full bg-white/5 border border-white/12 text-[length:calc(0.65rem*var(--cra-type-scale))] font-semibold uppercase tracking-[0.18em] text-[#c0c0d0]">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M9 12l2 2 4-4" />
               <path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z" />
@@ -31,10 +31,10 @@ export default function EsHero() {
           </div>
 
           <h1 className="hero-fade hero-fade-delay-1 font-bebas font-extrabold leading-[0.95] tracking-tight text-[#f0f0f5]">
-            <span className="block text-[clamp(0.78rem,1.3vw,1rem)] font-bold tracking-[0.22em] text-[#60a5fa] mb-3 font-body">
+            <span className="block text-[length:calc(clamp(0.78rem,1.3vw,1rem)*var(--cra-type-scale))] font-bold tracking-[0.22em] text-[#60a5fa] mb-3 font-body">
               {t.eyebrow}
             </span>
-            <span className="block text-[clamp(2.25rem,4.8vw,4.75rem)]">
+            <span className="block text-[length:calc(clamp(2.25rem,4.8vw,4.75rem)*var(--cra-type-scale))]">
               {t.headlineLine1}
               <br />
               {t.headlineLine2}{" "}
@@ -72,7 +72,7 @@ export default function EsHero() {
           <div className="hero-fade hero-fade-delay-5 mt-10 w-full max-w-lg border-t border-white/15 pt-6 grid grid-cols-3 gap-4">
             {scorecard.map((c) => (
               <div key={c.label} className="flex flex-col items-start text-left">
-                <div className="font-bebas font-extrabold text-[1.7rem] leading-none tabular-nums text-[#f0f0f5]">
+                <div className="font-bebas font-extrabold text-[length:calc(1.7rem*var(--cra-type-scale))] leading-none tabular-nums text-[#f0f0f5]">
                   {c.kind === "decimal" ? (
                     <AnimatedCounter
                       value={c.value}
@@ -87,7 +87,7 @@ export default function EsHero() {
                     <span className="text-cra-on-dark-muted font-semibold ml-1">{c.suffix}</span>
                   )}
                 </div>
-                <div className="mt-1.5 text-[0.55rem] font-bold uppercase tracking-[0.18em] text-[#c0c0d0]">
+                <div className="mt-1.5 text-[length:calc(0.55rem*var(--cra-type-scale))] font-bold uppercase tracking-[0.18em] text-[#c0c0d0]">
                   {c.kind === "decimal" ? (
                     <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
                       {totalGoogleReviewCount} reseñas en Google

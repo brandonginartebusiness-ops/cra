@@ -21,8 +21,8 @@ function page(title: string, body: string, color = "#2563eb"): Response {
 <body style="font-family:Arial,sans-serif;background:#faf8f5;margin:0;padding:48px 20px;">
 <div style="max-width:480px;margin:0 auto;background:#fff;border-radius:14px;padding:32px;
             box-shadow:0 4px 24px rgba(0,0,0,.08);text-align:center;">
-  <h1 style="color:${color};font-size:22px;margin:0 0 12px;">${title}</h1>
-  <div style="color:#33334a;font-size:15px;line-height:1.6;">${body}</div>
+  <h1 style="color:${color};font-size:25.3px;margin:0 0 12px;">${title}</h1>
+  <div style="color:#33334a;font-size:17.25px;line-height:1.6;">${body}</div>
 </div></body></html>`;
   return new Response(html, {
     status: 200,

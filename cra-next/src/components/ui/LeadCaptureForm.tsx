@@ -353,7 +353,7 @@ export default function LeadCaptureForm({
         animate={{ opacity: 1, y: 0 }}
         className="bg-cra-card border border-cra-text/8 rounded-2xl p-6 sm:p-7 flex flex-col gap-4"
       >
-        <div className="flex items-center gap-2 text-[0.6rem] font-bold uppercase tracking-[0.22em] text-cra-teal">
+        <div className="flex items-center gap-2 text-[length:calc(0.6rem*var(--cra-type-scale))] font-bold uppercase tracking-[0.22em] text-cra-teal">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M20 6L9 17l-5-5" />
           </svg>

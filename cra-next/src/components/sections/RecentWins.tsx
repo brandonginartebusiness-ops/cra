@@ -42,7 +42,7 @@ export default function RecentWins() {
           {wins.map(result => (
             <article key={result.type} className="rounded-2xl border border-cra-border bg-cra-bg p-5">
               <h3 className="text-sm font-semibold text-cra-blue">{result.type}</h3>
-              <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-1">
+              <dl className="mt-4 grid grid-cols-[1fr_auto] gap-3 lg:grid-cols-1">
                 <div>
                   <dt className="text-xs text-cra-muted">Initial offer</dt>
                   <dd className="mt-1 text-lg font-medium tabular-nums text-cra-muted">{result.initialLabel ?? currency(result.initial ?? 0)}</dd>

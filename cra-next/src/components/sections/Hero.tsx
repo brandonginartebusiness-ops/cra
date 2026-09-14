@@ -7,10 +7,10 @@ export default function Hero() {
     <section id="hero" className="bg-cra-navy text-cra-on-dark">
       <div className="mx-auto grid max-w-7xl items-center gap-6 px-6 pb-10 pt-24 sm:gap-9 sm:pb-14 sm:pt-28 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20 lg:pb-20 lg:pt-36">
         <div>
-          <p className="mb-3 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-cra-sky sm:mb-5 sm:text-xs sm:tracking-[0.18em]">
+          <p className="mb-3 text-[length:calc(0.65rem*var(--cra-type-scale))] font-semibold uppercase tracking-[0.14em] text-cra-sky sm:mb-5 sm:text-xs sm:tracking-[0.18em]">
             Florida public adjusters · Hablamos español
           </p>
-          <h1 className="max-w-2xl font-serif text-[clamp(2rem,8.4vw,3rem)] leading-[1.08] tracking-tight lg:text-[clamp(3rem,4.5vw,4.5rem)]">
+          <h1 className="max-w-2xl font-serif text-[length:calc(clamp(2rem,8.4vw,3rem)*var(--cra-type-scale))] leading-[1.08] tracking-tight lg:text-[length:calc(clamp(3rem,4.5vw,4.5rem)*var(--cra-type-scale))]">
             Property damaged?<br />
             <span className="text-cra-sky">We handle the<br className="hidden lg:block" /> insurance claim.</span>
           </h1>

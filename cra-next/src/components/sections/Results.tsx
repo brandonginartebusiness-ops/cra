@@ -65,7 +65,7 @@ export default function Results() {
           aria-label={`${featured.type} featured case result — press to see details`}
         >
           {/* Ribbon */}
-          <div className="absolute top-7 right-7 flex items-center gap-2 text-[0.55rem] font-bold tracking-[0.22em] uppercase text-[#2563eb] font-mono">
+          <div className="absolute top-7 right-7 flex items-center gap-2 text-[length:calc(0.55rem*var(--cra-type-scale))] font-bold tracking-[0.22em] uppercase text-[#2563eb] font-mono">
             <span className="hidden sm:block w-6 h-px bg-[#2563eb]" />
             Signature recovery
           </div>
@@ -73,10 +73,10 @@ export default function Results() {
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-16 items-center">
             {/* Left: tag, initial offer, quote */}
             <div>
-              <p className="text-[0.55rem] font-bold uppercase tracking-[0.22em] text-[#2563eb] font-mono">
+              <p className="text-[length:calc(0.55rem*var(--cra-type-scale))] font-bold uppercase tracking-[0.22em] text-[#2563eb] font-mono">
                 {featured.type}
               </p>
-              <p className="mt-5 text-[0.58rem] font-semibold uppercase tracking-[0.18em] text-[#8888a0]">
+              <p className="mt-5 text-[length:calc(0.58rem*var(--cra-type-scale))] font-semibold uppercase tracking-[0.18em] text-[#8888a0]">
                 Insurer&apos;s initial offer
               </p>
               <div className="mt-1.5 font-bebas font-extrabold text-5xl md:text-6xl text-[#8888a0] line-through leading-none tabular-nums">
@@ -86,7 +86,7 @@ export default function Results() {
 
               {featured.review && <blockquote className="mt-6 pl-5 border-l-2 border-[#2563eb] font-serif italic text-base md:text-lg leading-snug text-[#1a1a2e]">
                 &ldquo;{featured.review.text}&rdquo;
-                <footer className="mt-3 not-italic font-sans font-semibold text-[0.55rem] tracking-[0.18em] uppercase text-[#5a5a72]">
+                <footer className="mt-3 not-italic font-sans font-semibold text-[length:calc(0.55rem*var(--cra-type-scale))] tracking-[0.18em] uppercase text-[#5a5a72]">
                   — {featured.review.author}{featured.review.timeAgo ? ` · ${featured.review.timeAgo}` : ""}
                 </footer>
               </blockquote>}
@@ -94,14 +94,14 @@ export default function Results() {
 
             {/* Right: massive recovered figure */}
             <div className="lg:border-l lg:border-[#1a1a2e]/8 lg:pl-12 flex flex-col gap-2.5">
-              <div className="text-[0.6rem] font-bold tracking-[0.22em] uppercase text-[#2563eb]">
+              <div className="text-[length:calc(0.6rem*var(--cra-type-scale))] font-bold tracking-[0.22em] uppercase text-[#2563eb]">
                 Recovered for client
               </div>
               <AnimatedCounter
                 value={featured.recovered}
-                className="font-bebas font-extrabold text-[clamp(5rem,12vw,10rem)] text-[#1a1a2e] leading-[0.85] tracking-tight tabular-nums"
+                className="font-bebas font-extrabold text-[length:calc(clamp(5rem,12vw,10rem)*var(--cra-type-scale))] text-[#1a1a2e] leading-[0.85] tracking-tight tabular-nums"
               />
-              <div className="mt-2.5 text-[0.58rem] font-bold tracking-[0.22em] uppercase text-[#2563eb] inline-flex items-center gap-2 transition-[gap] duration-200 group-hover:gap-3">
+              <div className="mt-2.5 text-[length:calc(0.58rem*var(--cra-type-scale))] font-bold tracking-[0.22em] uppercase text-[#2563eb] inline-flex items-center gap-2 transition-[gap] duration-200 group-hover:gap-3">
                 See the full story
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14" />
@@ -142,10 +142,10 @@ export default function Results() {
                 className="text-left bg-[#ffffff] border border-[#1a1a2e]/8 rounded-xl p-5 flex flex-col gap-2.5 cursor-pointer hover:border-[#2563eb]/25 transition-[border-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
                 aria-label={`${r.type} case result — press to see details`}
               >
-                <span className="text-[0.5rem] font-bold uppercase tracking-[0.18em] text-[#2563eb] font-mono">
+                <span className="text-[length:calc(0.5rem*var(--cra-type-scale))] font-bold uppercase tracking-[0.18em] text-[#2563eb] font-mono">
                   {r.type}
                 </span>
-                <span className="text-[0.6rem] text-[#8888a0] line-through tabular-nums">
+                <span className="text-[length:calc(0.6rem*var(--cra-type-scale))] text-[#8888a0] line-through tabular-nums">
                   {r.initialLabel ??
                     (r.initial ? `$${r.initial.toLocaleString()}` : "")}
                 </span>

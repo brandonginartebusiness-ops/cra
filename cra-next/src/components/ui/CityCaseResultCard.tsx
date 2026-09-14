@@ -55,7 +55,7 @@ export default function CityCaseResultCard({ citySlug, caseResult }: Props) {
           <span className="text-sm font-semibold text-[#1a1a2e]">{caseResult.review.author}</span>
           <StarRating count={caseResult.review.rating} className="text-sm" />
         </div>
-        <p className="text-[0.7rem] text-[#8888a0] mt-1">
+        <p className="text-[length:calc(0.7rem*var(--cra-type-scale))] text-[#8888a0] mt-1">
           Google review{caseResult.review.isExcerpt ? " excerpt" : ""}{caseResult.review.timeAgo ? ` · ${caseResult.review.timeAgo}` : ""}
         </p>
         </>}

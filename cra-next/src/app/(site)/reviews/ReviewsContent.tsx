@@ -51,7 +51,7 @@ function ReviewCard({ review }: { review: GoogleReview }) {
       <div className="flex items-center justify-between gap-3">
         <StarRating count={review.rating} className="text-sm" />
         {review.claimType && (
-          <span className="text-[0.65rem] font-semibold uppercase tracking-widest text-[#2563eb] bg-[#2563eb]/10 px-2 py-0.5 rounded-full">
+          <span className="text-[length:calc(0.65rem*var(--cra-type-scale))] font-semibold uppercase tracking-widest text-[#2563eb] bg-[#2563eb]/10 px-2 py-0.5 rounded-full">
             {review.claimType}
           </span>
         )}
@@ -70,7 +70,7 @@ function ReviewCard({ review }: { review: GoogleReview }) {
           <p className="text-sm font-semibold text-[#1a1a2e] leading-tight truncate">
             {review.author}
           </p>
-          <p className="text-[0.7rem] text-[#8888a0] leading-tight mt-0.5">
+          <p className="text-[length:calc(0.7rem*var(--cra-type-scale))] text-[#8888a0] leading-tight mt-0.5">
             Google {review.isExcerpt ? "review excerpt" : "review"}
             {review.timeAgo && <> &middot; {review.timeAgo}</>}
           </p>
@@ -102,7 +102,7 @@ export default function ReviewsContent() {
           variants={fadeInUp}
           className="flex flex-col items-center text-center mb-10"
         >
-          <span className="inline-flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-[#8888a0] mb-3">
+          <span className="inline-flex items-center gap-2 text-[length:calc(0.7rem*var(--cra-type-scale))] font-semibold uppercase tracking-[0.22em] text-[#8888a0] mb-3">
             Google Reviews &amp; Case Results
           </span>
           <h1 className="font-bebas text-5xl md:text-6xl lg:text-7xl text-[#1a1a2e] leading-none tracking-tight mb-4">
@@ -127,7 +127,7 @@ export default function ReviewsContent() {
           <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-8 lg:gap-10 p-8 lg:p-10">
             {/* Left: big rating */}
             <div className="flex flex-col items-center lg:items-start lg:border-r lg:border-[#1a1a2e]/10 lg:pr-10">
-              <div className="font-bebas text-7xl lg:text-[7rem] text-[#1a1a2e] leading-none">
+              <div className="font-bebas text-7xl lg:text-[length:calc(7rem*var(--cra-type-scale))] text-[#1a1a2e] leading-none">
                 {googleRating.toFixed(1)}
               </div>
               <StarRating count={googleRating} className="text-xl mt-2" />
@@ -151,7 +151,7 @@ export default function ReviewsContent() {
 
             {/* Right: recoveries bar chart */}
             <div className="min-w-0">
-              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[#8888a0] mb-4">
+              <p className="text-[length:calc(0.7rem*var(--cra-type-scale))] font-semibold uppercase tracking-[0.18em] text-[#8888a0] mb-4">
                 Recent recoveries by claim type
               </p>
               <div className="flex flex-col gap-3.5">

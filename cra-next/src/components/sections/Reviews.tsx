@@ -39,7 +39,7 @@ export default function Reviews() {
           variants={fadeInUp}
           className="flex flex-col items-center text-center mb-14"
         >
-          <span className="inline-flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-[#8888a0] mb-4">
+          <span className="inline-flex items-center gap-2 text-[length:calc(0.7rem*var(--cra-type-scale))] font-semibold uppercase tracking-[0.22em] text-[#8888a0] mb-4">
             <span className="w-6 h-px bg-[#8888a0]" />
             Social proof
             <span className="w-6 h-px bg-[#8888a0]" />
@@ -85,7 +85,7 @@ export default function Reviews() {
             style={{
               top: "-0.12em",
               left: "-0.02em",
-              fontSize: "clamp(180px, 22vw, 320px)",
+              fontSize: "calc(clamp(180px, 22vw, 320px) * var(--cra-type-scale))",
               color: "rgba(37,99,235,0.10)",
             }}
           >
@@ -93,12 +93,12 @@ export default function Reviews() {
           </span>
           <div className="relative max-w-3xl mx-auto text-center">
             <div className="text-[#2563eb] tracking-[2px] text-base mb-5">★★★★★</div>
-            <blockquote className="font-serif italic text-[clamp(1.1rem,1.8vw,1.5rem)] leading-snug text-[#1a1a2e]">
+            <blockquote className="font-serif italic text-[length:calc(clamp(1.1rem,1.8vw,1.5rem)*var(--cra-type-scale))] leading-snug text-[#1a1a2e]">
               &ldquo;{hero.text}&rdquo;
             </blockquote>
             <figcaption className="mt-8 flex flex-col items-center gap-1">
               <span className="font-serif italic text-lg text-[#1a1a2e]">— {hero.author}</span>
-              <span className="text-[0.55rem] font-bold tracking-[0.22em] uppercase text-[#2563eb]">
+              <span className="text-[length:calc(0.55rem*var(--cra-type-scale))] font-bold tracking-[0.22em] uppercase text-[#2563eb]">
                 {claimLabel(hero.claimType)} · {hero.timeAgo}
               </span>
             </figcaption>
@@ -132,7 +132,7 @@ export default function Reviews() {
               </p>
               <div className="mt-auto pt-3 border-t border-[#1a1a2e]/8 flex justify-between items-center">
                 <span className="text-sm font-semibold text-[#1a1a2e]">{r.author}</span>
-                <span className="text-[0.55rem] tracking-[0.15em] uppercase text-[#8888a0]">
+                <span className="text-[length:calc(0.55rem*var(--cra-type-scale))] tracking-[0.15em] uppercase text-[#8888a0]">
                   {r.timeAgo}
                 </span>
               </div>

@@ -93,7 +93,7 @@ export default function EsContact({
                 <polyline points="22,6 12,13 2,6" />
               </svg>
             </div>
-            <div>
+            <div className="min-w-0 [overflow-wrap:anywhere]">
               <p className="font-semibold text-[#1a1a2e] group-hover:text-[#0d9488] transition-colors">
                 {t.emailTitle}
               </p>

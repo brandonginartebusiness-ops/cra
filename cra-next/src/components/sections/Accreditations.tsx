@@ -63,7 +63,7 @@ function BadgeInner({ badge }: { badge: Badge }) {
           </span>
         )}
       </div>
-      <span className="text-[0.7rem] leading-tight text-[#5a5a72] max-w-[170px]">
+      <span className="text-[length:calc(0.7rem*var(--cra-type-scale))] leading-tight text-[#5a5a72] max-w-[170px]">
         {badge.name}
       </span>
     </>
@@ -74,7 +74,7 @@ export default function Accreditations() {
   return (
     <section className="py-16 lg:py-20 border-t border-[#1a1a2e]/8">
       <div className="max-w-7xl mx-auto px-6 text-center">
-        <div className="flex items-center justify-center gap-3 mb-8 text-[0.55rem] font-bold uppercase tracking-[0.22em] text-[#2563eb]">
+        <div className="flex items-center justify-center gap-3 mb-8 text-[length:calc(0.55rem*var(--cra-type-scale))] font-bold uppercase tracking-[0.22em] text-[#2563eb]">
           <span className="w-8 h-px bg-[#2563eb]" />
           Association memberships
           <span className="w-8 h-px bg-[#2563eb]" />

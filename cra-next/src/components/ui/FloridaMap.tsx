@@ -241,7 +241,7 @@ export default function FloridaMap() {
               x={cx + city.dx}
               y={cy + city.dy}
               textAnchor={city.anchor}
-              fontSize="8.5"
+              style={{ fontSize: "calc(8.5px * var(--cra-type-scale))" }}
               fill="var(--color-cra-muted)"
               fontFamily="sans-serif"
             >
@@ -252,7 +252,7 @@ export default function FloridaMap() {
                 x={cx - 11}
                 y={cy + 5}
                 textAnchor="end"
-                fontSize="7.5"
+                style={{ fontSize: "calc(7.5px * var(--cra-type-scale))" }}
                 fill="#3b82f6"
                 fontFamily="sans-serif"
                 fontWeight="bold"

@@ -18,9 +18,24 @@
   --font-bebas: var(--font-playfair), Georgia, serif;
   --font-body: var(--font-inter), Arial, sans-serif;
   --font-serif: var(--font-playfair), Georgia, serif;
+  /* Scale typography only; rem-based spacing and breakpoints stay consistent. */
+  --text-xs: calc(0.75rem * var(--cra-type-scale));
+  --text-sm: calc(0.875rem * var(--cra-type-scale));
+  --text-base: calc(1rem * var(--cra-type-scale));
+  --text-lg: calc(1.125rem * var(--cra-type-scale));
+  --text-xl: calc(1.25rem * var(--cra-type-scale));
+  --text-2xl: calc(1.5rem * var(--cra-type-scale));
+  --text-3xl: calc(1.875rem * var(--cra-type-scale));
+  --text-4xl: calc(2.25rem * var(--cra-type-scale));
+  --text-5xl: calc(3rem * var(--cra-type-scale));
+  --text-6xl: calc(3.75rem * var(--cra-type-scale));
+  --text-7xl: calc(4.5rem * var(--cra-type-scale));
+  --text-8xl: calc(6rem * var(--cra-type-scale));
+  --text-9xl: calc(8rem * var(--cra-type-scale));
 }
 
 :root {
+  --cra-type-scale: 1.15;
   --cra-accent-glow: rgba(37,99,235,0.10);
   --cra-teal-glow: rgba(13,148,136,0.10);
   --cra-shadow-card: 0 2px 12px rgba(26,26,46,0.06);
@@ -33,6 +48,7 @@ body {
   background: var(--color-cra-bg);
   color: var(--color-cra-text);
   font-family: var(--font-inter), Arial, sans-serif;
+  font-size: var(--text-base);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

@@ -124,14 +124,14 @@ export default function AreasContent() {
                 Pensacola to Key West — wherever your property is, we can
                 fight for your claim.
               </p>
-              <div className="grid grid-cols-3 gap-3 mb-8">
+              <div className="grid grid-cols-2 min-[400px]:grid-cols-3 gap-3 mb-8">
                 <div className="bg-[#ffffff] rounded-xl p-4 text-center">
                   <AnimatedCounter
                     value={cities.length}
                     format="integer"
                     className="font-bebas font-bold text-3xl text-cra-blue"
                   />
-                  <p className="text-[0.65rem] uppercase tracking-wider text-cra-muted mt-1">Cities</p>
+                  <p className="text-[length:calc(0.65rem*var(--cra-type-scale))] uppercase tracking-wider text-cra-muted mt-1">Cities</p>
                 </div>
                 <div className="bg-[#ffffff] rounded-xl p-4 text-center">
                   <AnimatedCounter
@@ -139,9 +139,9 @@ export default function AreasContent() {
                     format="integer"
                     className="font-bebas font-bold text-3xl text-cra-blue"
                   />
-                  <p className="text-[0.65rem] uppercase tracking-wider text-cra-muted mt-1">Counties</p>
+                  <p className="text-[length:calc(0.65rem*var(--cra-type-scale))] uppercase tracking-wider text-cra-muted mt-1">Counties</p>
                 </div>
-                <div className="bg-[#ffffff] rounded-xl p-4 text-center">
+                <div className="col-span-2 min-[400px]:col-span-1 bg-[#ffffff] rounded-xl p-4 text-center">
                   <AnimatedCounter
                     value={googleRating}
                     format="decimal"
@@ -149,7 +149,7 @@ export default function AreasContent() {
                     suffix="★"
                     className="font-bebas font-bold text-3xl text-cra-blue"
                   />
-                  <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="block text-[0.65rem] uppercase tracking-wider text-cra-muted mt-1 underline underline-offset-4">{totalGoogleReviewCount} Google reviews</a>
+                  <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="block text-[length:calc(0.65rem*var(--cra-type-scale))] uppercase tracking-wider text-cra-muted mt-1 underline underline-offset-4">{totalGoogleReviewCount} Google reviews</a>
                 </div>
               </div>
               <a
@@ -211,7 +211,7 @@ export default function AreasContent() {
                         {countyCities.length}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-base md:text-lg font-semibold text-cra-text truncate">
+                        <p className="text-base md:text-lg font-semibold text-cra-text">
                           {county}
                         </p>
                         <p className="text-xs text-cra-muted truncate">

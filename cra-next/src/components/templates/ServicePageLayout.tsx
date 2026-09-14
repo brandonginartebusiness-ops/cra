@@ -227,7 +227,7 @@ export default function ServicePageLayout({
                 </span>
                 <StarRating className="text-sm" />
               </div>
-              <p className="text-[0.7rem] text-[#8888a0] mt-1">
+              <p className="text-[length:calc(0.7rem*var(--cra-type-scale))] text-[#8888a0] mt-1">
                 Google Review &middot; {caseResult.review.timeAgo}
               </p>
             </m.button>

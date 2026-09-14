@@ -34,7 +34,7 @@ const footerCities = FOOTER_CITY_SLUGS.map((slug) =>
 const linkClass =
   "text-sm text-white/70 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm break-words";
 const headingClass =
-  "text-[0.65rem] font-semibold uppercase tracking-widest text-white/70 mb-3";
+  "text-[length:calc(0.65rem*var(--cra-type-scale))] font-semibold uppercase tracking-widest text-white/70 mb-3";
 
 function FooterColumn({
   heading,
@@ -166,7 +166,7 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="border-t border-white/10 pt-4 flex flex-col gap-3">
-          <p className="text-[11px] text-white/70 leading-relaxed max-w-4xl">
+          <p className="text-[length:calc(11px*var(--cra-type-scale))] text-white/70 leading-relaxed max-w-4xl">
             <strong className="text-white/60">Disclaimer:</strong> Case results referenced on this website (including any specific recovery amounts) describe outcomes for individual clients in specific circumstances. Individual case results vary based on the facts of the claim, the insurance policy, applicable law, and other factors. Past results do not guarantee future outcomes. This website does not provide legal advice. No attorney-client relationship is created by use of this site.
           </p>
           <div className="flex flex-col sm:flex-row justify-between items-center gap-1 text-xs text-white/70">

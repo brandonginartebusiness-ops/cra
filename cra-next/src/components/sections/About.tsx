@@ -55,7 +55,7 @@ export default function About() {
             </div>
 
             <div>
-              <h2 className="font-bebas font-extrabold text-[2.2rem] text-cra-text leading-none tracking-tight">
+              <h2 className="font-bebas font-extrabold text-[length:calc(2.2rem*var(--cra-type-scale))] text-cra-text leading-none tracking-tight">
                 Eddy D Gomez
               </h2>
               <p className="font-serif italic text-sm text-cra-blue mt-1.5">
@@ -77,7 +77,7 @@ export default function About() {
             viewport={{ once: true, margin: "-80px" }}
             variants={slideInRight}
           >
-            <p className="font-bebas font-extrabold text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.15] text-cra-muted mb-12 max-w-2xl tracking-tight">
+            <p className="font-bebas font-extrabold text-[length:calc(clamp(1.5rem,2.6vw,2.25rem)*var(--cra-type-scale))] leading-[1.15] text-cra-muted mb-12 max-w-2xl tracking-tight">
               <strong className="text-cra-text font-extrabold">
                 Every type of property claim.
               </strong>{" "}

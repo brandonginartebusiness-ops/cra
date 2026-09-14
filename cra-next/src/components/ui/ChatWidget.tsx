@@ -205,7 +205,7 @@ export default function ChatWidget() {
           className="flex min-h-12 w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg text-cra-muted hover:bg-cra-bg"
         >
           <span aria-hidden="true" className="text-lg leading-none">{dialClosedIcon ? "×" : "···"}</span>
-          <span className="text-[0.65rem] font-semibold">{spanish ? "Más" : "More"}</span>
+          <span className="text-[length:calc(0.65rem*var(--cra-type-scale))] font-semibold">{spanish ? "Más" : "More"}</span>
         </button>
       </StickyMobileCTA>
       <div id="contact-options" className="floating-cta fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-50 flex flex-col gap-3 md:hidden">
