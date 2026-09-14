@@ -84,12 +84,12 @@ export default function Results() {
                   (featured.initial ? `$${featured.initial.toLocaleString()}` : "")}
               </div>
 
-              <blockquote className="mt-6 pl-5 border-l-2 border-[#2563eb] font-serif italic text-base md:text-lg leading-snug text-[#1a1a2e]">
+              {featured.review && <blockquote className="mt-6 pl-5 border-l-2 border-[#2563eb] font-serif italic text-base md:text-lg leading-snug text-[#1a1a2e]">
                 &ldquo;{featured.review.text}&rdquo;
                 <footer className="mt-3 not-italic font-sans font-semibold text-[0.55rem] tracking-[0.18em] uppercase text-[#5a5a72]">
-                  — {featured.review.author} · {featured.review.timeAgo}
+                  — {featured.review.author}{featured.review.timeAgo ? ` · ${featured.review.timeAgo}` : ""}
                 </footer>
-              </blockquote>
+              </blockquote>}
             </div>
 
             {/* Right: massive recovered figure */}

@@ -30,7 +30,7 @@ export interface LeadFormStrings {
   submitting: string;
   tcpa: string;
   privacyLink: string;
-  reviewProof: (count: number) => string;
+  reviewProof: (count: number, rating: number) => string;
   errDetails: string;
   startAnotherReview: string;
   // success
@@ -151,7 +151,7 @@ const en: Dict = {
     submitting: "Submitting...",
     tcpa: "By submitting, you agree to receive calls and SMS from Claim Remedy Adjusters about your claim. Reply STOP to opt out. Msg & data rates may apply.",
     privacyLink: "How we use your information",
-    reviewProof: (count) => `5.0 Google rating · ${count}+ FL homeowners helped`,
+    reviewProof: (count, rating) => `${rating.toFixed(1)} Google rating · ${count} Google reviews`,
     errDetails: "Your review request was received, but we couldn't save these optional details. Your entries are still here. Please try sending them again, or share them with us on the call.",
     startAnotherReview: "Start another claim review",
     successHeading: "Got it — we'll call within the hour.",
@@ -265,7 +265,7 @@ const es: Dict = {
     submitting: "Enviando...",
     tcpa: "Al enviar, acepta recibir llamadas y mensajes SMS de Claim Remedy Adjusters sobre su reclamo. Responda STOP para cancelar. Pueden aplicar tarifas de mensajes y datos.",
     privacyLink: "Cómo usamos su información (en inglés)",
-    reviewProof: (count) => `5.0 en Google · ${count}+ propietarios de Florida atendidos`,
+    reviewProof: (count, rating) => `${rating.toFixed(1)} en Google · ${count} reseñas en Google`,
     errDetails: "Recibimos su solicitud de revisión, pero no pudimos guardar estos datos opcionales. Los datos que ingresó siguen aquí. Intente enviarlos de nuevo o compártalos durante la llamada.",
     startAnotherReview: "Iniciar otra revisión de reclamo",
     successHeading: "Listo — le llamamos dentro de una hora.",

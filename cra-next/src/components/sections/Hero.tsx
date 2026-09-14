@@ -1,6 +1,6 @@
 import Image from "next/image";
 import LeadCaptureForm from "@/components/ui/LeadCaptureForm";
-import { googleReviewsUrl, totalGoogleReviewCount } from "@/data/reviews";
+import { googleRating, googleReviewsUrl, totalGoogleReviewCount } from "@/data/reviews";
 
 export default function Hero() {
   return (
@@ -29,7 +29,7 @@ export default function Hero() {
               <p className="text-sm font-semibold">Eddy D Gomez · Your public adjuster</p>
               <p className="mt-1 text-xs leading-relaxed text-cra-on-dark-muted">Florida license W549958 · Serving all of Florida</p>
               <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs text-cra-sky underline underline-offset-4">
-                5.0 Google rating · {totalGoogleReviewCount}+ reviews
+                {googleRating.toFixed(1)} Google rating · {totalGoogleReviewCount} reviews
               </a>
             </div>
           </div>

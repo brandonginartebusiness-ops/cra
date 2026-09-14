@@ -3,9 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import Link from "next/link";
 import StarRating from "@/components/ui/StarRating";
-
-const GOOGLE_REVIEWS_URL =
-  "https://search.google.com/local/reviews?placeid=ChIJy6vXSOEIMK8RJvzhZzwTlxI";
+import { googleReviewsUrl } from "@/data/reviews";
 
 export interface ModalResult {
   layoutId: string;
@@ -13,11 +11,14 @@ export interface ModalResult {
   initial?: number;
   initialLabel?: string;
   recovered: number;
-  review: {
+  review?: {
     text: string;
     author: string;
     timeAgo: string;
     googleReviewUrl?: string;
+    rating?: number;
+    isExcerpt?: boolean;
+    sourceType?: "profile";
   };
 }
 
@@ -116,23 +117,25 @@ export default function CaseResultModal({ result, onClose }: Props) {
             </div>
           </div>
 
+          {result.review && <>
           <blockquote className="mb-5 text-sm italic leading-relaxed text-cra-muted">
             &ldquo;{result.review.text}&rdquo;
           </blockquote>
           <div className="mb-1 flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-cra-text">{result.review.author}</span>
-            <StarRating className="text-sm" />
+            <StarRating count={result.review.rating ?? 5} className="text-sm" />
           </div>
-          <p className="mb-6 text-xs text-cra-muted">Google Review &middot; {result.review.timeAgo}</p>
+          <p className="mb-6 text-xs text-cra-muted">Google review{result.review.isExcerpt ? " excerpt" : ""}{result.review.timeAgo ? ` · ${result.review.timeAgo}` : ""}</p>
+          </>}
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <a
-              href={result.review.googleReviewUrl ?? GOOGLE_REVIEWS_URL}
+              href={result.review?.googleReviewUrl ?? googleReviewsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full border border-cra-border bg-cra-text/5 px-3 py-3 text-xs font-semibold text-cra-text transition-colors hover:bg-cra-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cra-blue"
             >
-              Google Reviews
+              {result.review?.sourceType === "profile" ? "Reviewer on Google" : "Google Reviews"}
               <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M7 17 17 7M7 7h10v10" />
               </svg>

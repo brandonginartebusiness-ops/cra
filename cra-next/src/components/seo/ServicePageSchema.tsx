@@ -1,4 +1,4 @@
-import { totalGoogleReviewCount } from "@/data/reviews";
+import { googleRating, totalGoogleReviewCount } from "@/data/reviews";
 
 interface Props {
   /** Service page title, e.g. "Water Damage Claims" */
@@ -40,7 +40,7 @@ export default function ServicePageSchema({ title, slug, description }: Props) {
         },
         aggregateRating: {
           "@type": "AggregateRating",
-          ratingValue: "5.0",
+          ratingValue: googleRating,
           reviewCount: totalGoogleReviewCount,
           bestRating: "5",
           worstRating: "1",

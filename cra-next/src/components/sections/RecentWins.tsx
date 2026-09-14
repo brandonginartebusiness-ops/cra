@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { caseResults } from "@/data/results";
+import { featuredReviews } from "@/data/reviews";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 const featuredTypes = ["Commercial Loss", "Hurricane Claim", "Roof Claim", "Denied Claim"];
 const wins = featuredTypes.map(type => caseResults.find(result => result.type === type)).filter(result => result !== undefined);
 const currency = (value: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+const charlieReview = featuredReviews.find(review => review.id === "charlie-ramos")!;
 
 // Account paraphrased from public/images/review-roof-charlie.jpg.
 // Project gallery photos are not attributed to this customer's claim.
@@ -25,7 +27,7 @@ export default function RecentWins() {
             <h3 id="featured-story-title" className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">From an overwhelming claim to a clear next step.</h3>
             <blockquote className="mt-6 border-l-2 border-cra-sky pl-5 text-base leading-relaxed text-cra-on-dark-muted">“He was proactive, thorough, and always on my side.”</blockquote>
             <p className="mt-4 text-sm font-semibold">Charlie Ramos</p>
-            <a href="/images/review-roof-charlie.jpg" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center text-sm text-cra-sky underline underline-offset-4">Read Charlie’s original review <span className="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>
+            <a href={charlieReview.reviewUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center text-sm text-cra-sky underline underline-offset-4">View Charlie on Google <span className="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>
           </div>
           <ol className="divide-y divide-cra-border bg-cra-bg px-6 sm:px-10">
             {storySteps.map((step, index) => (

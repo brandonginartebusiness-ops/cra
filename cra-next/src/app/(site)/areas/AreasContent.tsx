@@ -8,6 +8,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import FloridaMap from "@/components/ui/FloridaMap";
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import { cities, type CityData } from "@/data/cities";
+import { googleRating, googleReviewsUrl, totalGoogleReviewCount } from "@/data/reviews";
 
 // Preferred county display order — South Florida first, then by region tier
 const COUNTY_ORDER = [
@@ -142,13 +143,13 @@ export default function AreasContent() {
                 </div>
                 <div className="bg-[#ffffff] rounded-xl p-4 text-center">
                   <AnimatedCounter
-                    value={5.0}
+                    value={googleRating}
                     format="decimal"
                     decimals={1}
                     suffix="★"
                     className="font-bebas font-bold text-3xl text-cra-blue"
                   />
-                  <p className="text-[0.65rem] uppercase tracking-wider text-cra-muted mt-1">Google</p>
+                  <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="block text-[0.65rem] uppercase tracking-wider text-cra-muted mt-1 underline underline-offset-4">{totalGoogleReviewCount} Google reviews</a>
                 </div>
               </div>
               <a

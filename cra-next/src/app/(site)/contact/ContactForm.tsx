@@ -4,7 +4,7 @@ import { m } from "framer-motion";
 import { fadeInUp } from "@/lib/animations";
 import LeadCaptureForm from "@/components/ui/LeadCaptureForm";
 import StarRating from "@/components/ui/StarRating";
-import { totalGoogleReviewCount } from "@/data/reviews";
+import { googleRating, googleReviewsUrl, totalGoogleReviewCount } from "@/data/reviews";
 
 export default function ContactForm() {
   return (
@@ -17,10 +17,10 @@ export default function ContactForm() {
           variants={fadeInUp}
           className="text-center mb-10"
         >
-          <div className="flex items-center justify-center gap-1.5 mb-3">
-            <StarRating />
-            <span className="text-sm font-semibold text-[#5a5a72]">{totalGoogleReviewCount}+ Google reviews</span>
-          </div>
+          <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mb-3 underline underline-offset-4">
+            <StarRating count={googleRating} />
+            <span className="text-sm font-semibold text-[#5a5a72]">{googleRating.toFixed(1)} · {totalGoogleReviewCount} Google reviews</span>
+          </a>
           <h2 className="font-bebas text-4xl md:text-5xl text-[#1a1a2e] leading-none tracking-tight mb-3">
             Let’s talk about your claim.
           </h2>

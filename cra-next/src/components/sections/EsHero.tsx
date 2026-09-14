@@ -1,6 +1,7 @@
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import LeadCaptureForm from "@/components/ui/LeadCaptureForm";
 import { getDict } from "@/i18n/dictionaries";
+import { googleRating, googleReviewsUrl, totalGoogleReviewCount } from "@/data/reviews";
 
 // Spanish copy retains its localized layout on the shared explicit navy surface.
 const t = getDict("es").hero;
@@ -10,7 +11,7 @@ type ScoreItem =
   | { kind: "static"; val: string; suffix: string; label: string; emphasis?: boolean };
 
 const scorecard: ScoreItem[] = [
-  { kind: "decimal", value: 5.0, decimals: 1, suffix: "/ 5", label: t.scRating },
+  { kind: "decimal", value: googleRating, decimals: 1, suffix: "/ 5", label: t.scRating },
   { kind: "static", val: "FL", suffix: "", label: t.scStatewide, emphasis: true },
   { kind: "static", val: "$0", suffix: "", label: t.scUpfront, emphasis: true },
 ];
@@ -87,7 +88,11 @@ export default function EsHero() {
                   )}
                 </div>
                 <div className="mt-1.5 text-[0.55rem] font-bold uppercase tracking-[0.18em] text-[#c0c0d0]">
-                  {c.label}
+                  {c.kind === "decimal" ? (
+                    <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                      {totalGoogleReviewCount} reseñas en Google
+                    </a>
+                  ) : c.label}
                 </div>
               </div>
             ))}

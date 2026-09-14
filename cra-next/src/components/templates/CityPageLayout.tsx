@@ -230,11 +230,7 @@ export default function CityPageLayout({ city }: Props) {
               initial: caseResult.initial,
               initialLabel: caseResult.initialLabel,
               recovered: caseResult.recovered,
-              review: {
-                text: caseResult.review.text,
-                author: caseResult.review.author,
-                timeAgo: caseResult.review.timeAgo,
-              },
+              review: caseResult.review,
             }}
           />
 

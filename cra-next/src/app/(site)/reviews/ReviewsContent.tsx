@@ -6,6 +6,9 @@ import { fadeInUp } from "@/lib/animations";
 import {
   allReviews,
   googleReviewsUrl,
+  googleRating,
+  googleReviewsCheckedAt,
+  googleReviewsCheckedLabel,
   totalGoogleReviewCount,
   type GoogleReview,
 } from "@/data/reviews";
@@ -36,7 +39,7 @@ function ReviewCard({ review }: { review: GoogleReview }) {
   return (
     <m.a
       layout
-      href={googleReviewsUrl}
+      href={review.reviewUrl}
       target="_blank"
       rel="noopener noreferrer"
       initial={{ opacity: 0, scale: 0.95 }}
@@ -46,15 +49,15 @@ function ReviewCard({ review }: { review: GoogleReview }) {
       className="block bg-[#ffffff] rounded-2xl p-6 border border-[#1a1a2e]/8 hover:border-[#2563eb]/25 transition-[border-color] duration-150 flex flex-col gap-4"
     >
       <div className="flex items-center justify-between gap-3">
-        <StarRating className="text-sm" />
+        <StarRating count={review.rating} className="text-sm" />
         {review.claimType && (
           <span className="text-[0.65rem] font-semibold uppercase tracking-widest text-[#2563eb] bg-[#2563eb]/10 px-2 py-0.5 rounded-full">
             {review.claimType}
           </span>
         )}
       </div>
-      <p className="text-sm text-[#3a3a52] italic leading-relaxed flex-1">
-        &ldquo;{review.text}&rdquo;
+      <p className="text-sm text-[#3a3a52] italic leading-relaxed flex-1 whitespace-pre-line">
+        {review.text ? <>&ldquo;{review.text}&rdquo;</> : "Five-star rating · No written review"}
       </p>
       <div className="flex items-center gap-3 pt-1">
         <div
@@ -68,10 +71,14 @@ function ReviewCard({ review }: { review: GoogleReview }) {
             {review.author}
           </p>
           <p className="text-[0.7rem] text-[#8888a0] leading-tight mt-0.5">
-            Google Review &middot; {review.timeAgo}
+            Google {review.isExcerpt ? "review excerpt" : "review"}
+            {review.timeAgo && <> &middot; {review.timeAgo}</>}
           </p>
         </div>
       </div>
+      <span className="text-xs font-semibold text-cra-blue">
+        {review.sourceType === "profile" ? "View reviewer on Google" : "Read original Google review"} ↗
+      </span>
     </m.a>
   );
 }
@@ -102,8 +109,11 @@ export default function ReviewsContent() {
             What clients say.<br className="md:hidden" /> What we recover.
           </h1>
           <p className="text-base text-[#5a5a72] max-w-xl">
-            Every recovery below is a real Florida client case. Every quote is a verified Google review.
+            Read our latest Google reviews and explore real Florida client cases.
           </p>
+          <a href="#reviews-list" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-cra-blue underline underline-offset-4">
+            Jump to the latest reviews ↓
+          </a>
         </m.div>
 
         {/* Main proof card — rating + recoveries bar chart */}
@@ -118,11 +128,11 @@ export default function ReviewsContent() {
             {/* Left: big rating */}
             <div className="flex flex-col items-center lg:items-start lg:border-r lg:border-[#1a1a2e]/10 lg:pr-10">
               <div className="font-bebas text-7xl lg:text-[7rem] text-[#1a1a2e] leading-none">
-                5.0
+                {googleRating.toFixed(1)}
               </div>
-              <StarRating className="text-xl mt-2" />
+              <StarRating count={googleRating} className="text-xl mt-2" />
               <p className="text-sm text-[#5a5a72] mt-3">
-                <strong className="text-[#1a1a2e]">{totalGoogleReviewCount}+</strong> verified reviews
+                <strong className="text-[#1a1a2e]">{totalGoogleReviewCount}</strong> Google reviews
               </p>
               <span className="inline-flex items-center gap-1.5 text-xs text-[#8888a0] mt-2">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -131,8 +141,12 @@ export default function ReviewsContent() {
                   <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
                 </svg>
-                Powered by Google
+                Reviews from Google
               </span>
+              <p className="mt-3 text-xs text-cra-muted">
+                Checked <time dateTime={googleReviewsCheckedAt}>{googleReviewsCheckedLabel}</time>
+              </p>
+              <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-cra-blue underline underline-offset-4">See current reviews on Google ↗</a>
             </div>
 
             {/* Right: recoveries bar chart */}
@@ -257,15 +271,20 @@ export default function ReviewsContent() {
         <div id="reviews-list" className="scroll-mt-24">
           <div className="flex items-baseline justify-between flex-wrap gap-2 mb-6">
             <h2 className="font-bebas text-3xl md:text-4xl text-[#1a1a2e] tracking-tight">
-              What clients say.
+              Latest reviews &amp; client stories.
             </h2>
           </div>
+
+          <p className="mb-6 text-sm text-cra-muted">
+            Our ten latest reviews, followed by selected client stories. Original wording is preserved; shorter excerpts are labeled. Open Google for the current rating and all reviews.
+          </p>
 
           {/* Filter tabs */}
           <div className="flex flex-wrap items-center gap-2 mb-8">
             {filters.map((f) => (
               <button
                 key={f.key}
+                aria-pressed={activeFilter === f.key}
                 onClick={() => setActiveFilter(f.key)}
                 className={`px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 ${
                   activeFilter === f.key

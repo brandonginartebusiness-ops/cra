@@ -21,7 +21,7 @@ const CLAIM_CHIPS = [
   "Commercial",
 ];
 
-const resultsAuthors = new Set(caseResults.map((r) => r.review.author));
+const resultsAuthors = new Set(caseResults.flatMap((r) => r.review ? [r.review.author] : []));
 const displayReviews = allReviews
   .filter((r) => !resultsAuthors.has(r.author))
   .slice(0, 4);

@@ -5,7 +5,7 @@ import { m } from "framer-motion";
 import { fadeInUp } from "@/lib/animations";
 import { trackLead } from "@/lib/tracking";
 import { getDict, type Locale } from "@/i18n/dictionaries";
-import { totalGoogleReviewCount } from "@/data/reviews";
+import { googleRating, googleReviewsUrl, totalGoogleReviewCount } from "@/data/reviews";
 
 interface LeadCaptureFormProps {
   servicePage: string;
@@ -693,10 +693,12 @@ export default function LeadCaptureForm({
         )}
       </button>
 
-      {/* Micro-social-proof — proximate to CTA, drives 59% lift (VWO data) */}
+      {/* Google review proof with a direct link to the current profile. */}
       <p className="flex items-center justify-center gap-2 text-xs text-cra-muted font-medium">
         <span aria-hidden="true">⭐</span>
-        {t.reviewProof(totalGoogleReviewCount)}
+        <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="text-center underline underline-offset-4 hover:text-cra-blue">
+          {t.reviewProof(totalGoogleReviewCount, googleRating)}
+        </a>
       </p>
 
       {/* TCPA opt-in */}

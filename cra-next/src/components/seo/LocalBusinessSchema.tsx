@@ -1,3 +1,5 @@
+import { googleMapsUrl, googleRating, totalGoogleReviewCount } from "@/data/reviews";
+
 export default function LocalBusinessSchema() {
   const schema = {
     "@context": "https://schema.org",
@@ -35,7 +37,7 @@ export default function LocalBusinessSchema() {
           { "@type": "City", name: "Fort Lauderdale" },
           { "@type": "City", name: "West Palm Beach" },
         ],
-        hasMap: "https://maps.google.com/?cid=ChIJy6vXSOEIMK8RJvzhZzwTlxI",
+        hasMap: googleMapsUrl,
         sameAs: [
           "https://www.facebook.com/claimremedyadjusters",
           "https://www.instagram.com/claimremedyadjusters",
@@ -65,8 +67,8 @@ export default function LocalBusinessSchema() {
         },
         aggregateRating: {
           "@type": "AggregateRating",
-          ratingValue: "5.0",
-          reviewCount: 54,
+          ratingValue: googleRating,
+          reviewCount: totalGoogleReviewCount,
           bestRating: "5",
           worstRating: "1",
         },
