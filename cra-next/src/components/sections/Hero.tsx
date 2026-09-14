@@ -24,7 +24,7 @@ export default function Hero() {
             </a>
           </div>
           <div className="mt-5 flex items-center gap-3 border-t border-white/15 pt-4 sm:mt-8 sm:gap-4 sm:pt-6">
-            <Image src="/brand_assets/eddy_headshot.jpeg" alt="Eddy D Gomez" width={64} height={64} className="h-12 w-12 shrink-0 rounded-full object-cover object-top sm:h-16 sm:w-16" />
+            <Image src="/brand_assets/eddy-headshot-enhanced-4k.jpg" alt="Eddy D Gomez" width={64} height={64} className="h-12 w-12 shrink-0 rounded-full object-cover object-top sm:h-16 sm:w-16" />
             <div>
               <p className="text-sm font-semibold">Eddy D Gomez · Your public adjuster</p>
               <p className="mt-1 text-xs leading-relaxed text-cra-on-dark-muted">Florida license W549958 · Serving all of Florida</p>

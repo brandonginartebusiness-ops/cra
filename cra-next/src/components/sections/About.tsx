@@ -45,7 +45,7 @@ export default function About() {
               className="card-shadow w-full max-w-sm overflow-hidden rounded-2xl border border-cra-border"
             >
               <Image
-                src="/brand_assets/eddy_headshot.jpeg"
+                src="/brand_assets/eddy-headshot-enhanced-4k.jpg"
                 alt="Eddy D Gomez, Licensed Public Adjuster"
                 width={384}
                 height={446}
