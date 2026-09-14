@@ -16,7 +16,7 @@ export default function Services() {
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
           variants={fadeInUp}
-          className="mb-14"
+            className="mb-7 sm:mb-14"
         >
           <SectionHeading
             label="Our services"
@@ -26,7 +26,7 @@ export default function Services() {
         </m.div>
 
         <m.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4"
           variants={staggerContainer}
           initial="hidden"
           whileInView="visible"
@@ -36,12 +36,12 @@ export default function Services() {
             <m.div key={s.title} variants={fadeInUp} className="h-full">
               <Link
                 href={s.href}
-                className="group block h-full flex flex-col bg-[#ffffff] rounded-2xl overflow-hidden border border-[#1a1a2e]/8 hover:shadow-[0_8px_40px_rgba(37,99,235,0.12)] hover:border-[#2563eb]/20 transition-[transform,box-shadow,border-color] duration-300"
+                className="group grid h-full grid-cols-[5.5rem_1fr] overflow-hidden rounded-2xl border border-cra-border bg-cra-card transition-[border-color,box-shadow] duration-300 hover:border-cra-blue/30 hover:shadow-lg sm:flex sm:flex-col"
               >
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <Image src={s.image} alt={s.alt} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                <div className="relative min-h-28 overflow-hidden sm:aspect-[4/3]">
+                  <Image src={s.image} alt={s.alt} fill sizes="(min-width: 1280px) 280px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 88px" className="object-cover" />
                 </div>
-                <div className="p-5 flex flex-col flex-1">
+                <div className="flex flex-1 flex-col p-4 sm:p-5">
                   <h3 className="font-semibold text-[#1a1a2e] text-base mb-1.5">
                     {s.title}
                   </h3>

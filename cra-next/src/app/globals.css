@@ -64,3 +64,10 @@ body {
   }
 }
 body.mobile-menu-open .floating-cta { display: none !important; }
+
+/* Keep the homepage concise on phones without changing standalone pages. */
+@media (width < 640px) {
+  .home-page > section:not(#hero) {
+    padding-block: 2.5rem;
+  }
+}

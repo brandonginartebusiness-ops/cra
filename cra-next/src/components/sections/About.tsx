@@ -32,25 +32,25 @@ export default function About() {
           Meet your advocate
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-14 lg:gap-20 items-start">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 items-start">
           {/* Left: portrait, name, title, bio */}
           <m.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-80px" }}
             variants={slideInLeft}
-            className="flex flex-col items-start gap-5 max-w-xs"
+            className="flex w-full flex-col items-start gap-5"
           >
             <div
-              className="w-56 rounded-2xl overflow-hidden border border-[#1a1a2e]/8"
-              style={{ boxShadow: "0 12px 40px rgba(26,26,46,0.12)" }}
+              className="card-shadow w-full max-w-sm overflow-hidden rounded-2xl border border-cra-border"
             >
               <Image
                 src="/brand_assets/eddy_headshot.jpeg"
                 alt="Eddy D Gomez, Licensed Public Adjuster"
-                width={224}
-                height={260}
-                className="w-full h-full object-cover object-top"
+                width={384}
+                height={446}
+                sizes="(max-width: 432px) calc(100vw - 48px), 384px"
+                className="aspect-[6/7] w-full object-cover object-top"
               />
             </div>
 

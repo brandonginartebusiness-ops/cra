@@ -3,9 +3,9 @@ export interface Service {
   description: string;
   /** Primary image — kept for the /services index grid. */
   image: string;
-  /** Carousel images for the homepage cards. First entry should match `image`.
-   *  NOTE: these are on-theme stock photos — replace with real CRA job photos
-   *  (before/after) as they come in; first-party photos also boost local SEO E-E-A-T. */
+  /** Supporting image pool. First entry matches `image`.
+   * Local /images/projects assets are user-provided project photos.
+   * Unsplash images are illustrative stock photos. */
   images: string[];
   alt: string;
   href: string;
@@ -32,9 +32,9 @@ export const services: Service[] = [
   {
     title: "Storm & Hurricane",
     description: "Wind damage, missing shingles, structural compromise. We thoroughly document what insurers overlook.",
-    image: u(IMG.hurricane),
-    images: [u(IMG.hurricane), u(IMG.roof), u(IMG.water)],
-    alt: "Hurricane and storm damage to a Florida property",
+    image: "/images/projects/exterior-debris.jpeg",
+    images: ["/images/projects/exterior-debris.jpeg"],
+    alt: "Collapsed metal panels and damaged fencing at a residential property",
     href: "/services/storm-hurricane",
     ctaLabel: "See a hurricane recovery",
   },
@@ -50,18 +50,18 @@ export const services: Service[] = [
   {
     title: "Fire & Smoke",
     description: "Structural fire damage, smoke residue, and content loss. We fight for full replacement value, not depreciated guesses.",
-    image: u(IMG.fire),
-    images: [u(IMG.fire), u(IMG.docs), u(IMG.denial)],
-    alt: "Exterior of fire-damaged building with charred structure",
+    image: "/images/projects/fire-damage-exterior.jpeg",
+    images: ["/images/projects/fire-damage-exterior.jpeg"],
+    alt: "Exterior fire damage with charred framing and debris",
     href: "/services/fire-smoke",
     ctaLabel: "What counts as smoke damage?",
   },
   {
     title: "Roof Claims",
     description: "Age-related wear vs. storm impact: we bring the engineering reports to prove your damage is covered.",
-    image: u(IMG.roof),
-    images: [u(IMG.roof), u(IMG.hurricane), u(IMG.docs)],
-    alt: "Aerial view of storm-damaged roof",
+    image: "/images/projects/shingle-roof-damage.jpeg",
+    images: ["/images/projects/shingle-roof-damage.jpeg"],
+    alt: "Shingle roof with missing shingles and exposed underlayment",
     href: "/services/roof-claims",
     ctaLabel: "How we prove a roof claim",
   },
