@@ -11,7 +11,7 @@ const t = getDict("es").contact;
 
 export default function EsContactForm() {
   return (
-    <section className="bg-[#f0ede8] py-14 lg:py-28 border-t border-[#1a1a2e]/8">
+    <section className="bg-[#f0ede8] py-10 lg:py-16 border-t border-[#1a1a2e]/8">
       <div className="max-w-xl mx-auto px-6">
         <m.div
           initial="hidden"

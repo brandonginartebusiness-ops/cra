@@ -53,13 +53,13 @@ export default function ServiceAreaMap() {
             viewport={{ once: true, margin: "-80px" }}
             variants={slideInRight}
           >
-            <span className="inline-block font-serif font-semibold text-3xl md:text-4xl text-[#3b82f6] mb-2">
+            <span className="inline-block font-body text-xs font-semibold uppercase tracking-[0.18em] text-cra-blue mb-4">
               Service Area
             </span>
-            <h2 className="font-bebas text-2xl md:text-3xl text-[#f0f0f5] leading-snug tracking-tight mb-4">
+            <h2 className="font-serif text-3xl md:text-5xl text-cra-text leading-snug tracking-tight mb-4">
               Statewide Coverage
             </h2>
-            <p className="text-lg text-[#9999aa] leading-relaxed mb-8">
+            <p className="text-lg text-cra-muted leading-relaxed mb-8">
               Licensed to represent homeowners and businesses across all 67
               Florida counties.
             </p>
@@ -71,8 +71,8 @@ export default function ServiceAreaMap() {
                   href={`/areas/${slug}`}
                   className={`text-sm transition-colors hover:underline underline-offset-2 ${
                     name === "Miami Lakes"
-                      ? "text-[#3b82f6] font-semibold hover:text-[#60a5fa]"
-                      : "text-[#9999aa] hover:text-[#3b82f6]"
+                      ? "text-cra-blue font-semibold hover:text-cra-blue"
+                      : "text-cra-muted hover:text-cra-blue"
                   }`}
                 >
                   {name}
@@ -80,9 +80,9 @@ export default function ServiceAreaMap() {
               ))}
             </div>
 
-            <p className="text-sm text-[#666677] mb-4">
+            <p className="text-sm text-cra-muted mb-4">
               Serving all of Florida —{" "}
-              <Link href="/areas" className="text-[#3b82f6] hover:underline underline-offset-2">
+              <Link href="/areas" className="text-cra-blue hover:underline underline-offset-2">
                 view all service areas
               </Link>
             </p>

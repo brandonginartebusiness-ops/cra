@@ -5,11 +5,11 @@ import Link from "next/link";
 import { staggerContainer, fadeInUp } from "@/lib/animations";
 import { services } from "@/data/services";
 import SectionHeading from "@/components/ui/SectionHeading";
-import ServiceImageCarousel from "@/components/ui/ServiceImageCarousel";
+import Image from "next/image";
 
 export default function Services() {
   return (
-    <section id="services" className="py-16 lg:py-32">
+    <section id="services" className="py-16 lg:py-24">
       <div className="max-w-7xl mx-auto px-6">
         <m.div
           initial="hidden"
@@ -20,8 +20,8 @@ export default function Services() {
         >
           <SectionHeading
             label="Our services"
-            heading="Property damage claims handled<br/>with Florida-specific experience."
-            subheading="We focus exclusively on property damage insurance claims in Florida. Claim Remedy is built to move quickly, document thoroughly, and fight for the recovery your policy should support."
+            heading="Help for every kind of property damage."
+            subheading="Explore the types of claims we handle for Florida property owners."
           />
         </m.div>
 
@@ -32,18 +32,14 @@ export default function Services() {
           whileInView="visible"
           viewport={{ once: true, margin: "-60px" }}
         >
-          {services.map((s, i) => (
+          {services.map((s) => (
             <m.div key={s.title} variants={fadeInUp} className="h-full">
               <Link
                 href={s.href}
-                className="group block h-full flex flex-col bg-[#ffffff] rounded-2xl overflow-hidden border border-[#1a1a2e]/8 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-[0_8px_40px_rgba(37,99,235,0.12)] hover:border-[#2563eb]/20 transition-[transform,box-shadow,border-color] duration-300"
+                className="group block h-full flex flex-col bg-[#ffffff] rounded-2xl overflow-hidden border border-[#1a1a2e]/8 hover:shadow-[0_8px_40px_rgba(37,99,235,0.12)] hover:border-[#2563eb]/20 transition-[transform,box-shadow,border-color] duration-300"
               >
                 <div className="relative aspect-[4/3] overflow-hidden">
-                  <ServiceImageCarousel
-                    images={s.images ?? [s.image]}
-                    alt={s.alt}
-                    index={i}
-                  />
+                  <Image src={s.image} alt={s.alt} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
                 </div>
                 <div className="p-5 flex flex-col flex-1">
                   <h3 className="font-semibold text-[#1a1a2e] text-base mb-1.5">

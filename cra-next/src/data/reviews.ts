@@ -14,7 +14,7 @@ export const googleReviewsUrl =
 // Total verified Google reviews on the live business profile.
 // Keep this in sync with the actual count on Google — not derived from
 // the `allReviews` array (which only holds a curated subset for display).
-export const totalGoogleReviewCount = 45;
+export const totalGoogleReviewCount = 54;
 
 export const featuredReviews: GoogleReview[] = [
   {

@@ -15,11 +15,11 @@ export default function Home() {
     <>
       <FAQSchema />
       <Hero />
-      <Services />
       <RecentWins />
+      <Services />
+      <Process />
       <About />
       <Accreditations />
-      <Process />
       <Pricing />
       <FAQ />
       <Contact />

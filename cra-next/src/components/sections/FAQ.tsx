@@ -90,7 +90,7 @@ export default function FAQ() {
           <p className="text-xs text-[#8888a0] -mt-1">No recovery, no fee.</p>
           <a
             href="/do-i-need-a-public-adjuster"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#60a5fa] hover:text-[#93c5fd] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-cra-blue hover:underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm"
           >
             Still not sure? See if you need a public adjuster
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -13,7 +13,7 @@ interface LeadCaptureFormProps {
   locale?: Locale;
 }
 
-type FormStatus = "idle" | "submitting" | "step2" | "success" | "error";
+type FormStatus = "idle" | "submitting" | "step2" | "step2-submitting" | "step2-error" | "success" | "error";
 
 interface FormData {
   fullName: string;
@@ -51,7 +51,7 @@ function formatBytes(bytes: number): string {
 }
 
 const inputClass =
-  "w-full bg-[#faf8f5] border rounded-lg px-4 py-3 text-base text-[#1a1a2e] placeholder-[#8888a0] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/40 focus:border-[#2563eb]/50 transition-colors";
+  "w-full bg-cra-card-hover border rounded-lg px-4 py-3 text-base text-cra-text placeholder-cra-dim focus:outline-none focus:ring-2 focus:ring-cra-blue/40 focus:border-cra-blue/50 transition-colors";
 
 export default function LeadCaptureForm({
   servicePage,
@@ -79,13 +79,28 @@ export default function LeadCaptureForm({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const step2HeadingRef = useRef<HTMLHeadingElement>(null);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
+  const phoneInputRef = useRef<HTMLInputElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const requestPendingRef = useRef(false);
+  const resetFocusRef = useRef(false);
+  const savingDetails = status === "step2-submitting";
+  const detailsBusy = savingDetails || uploadingFiles;
 
   // Move focus to the new step's heading so keyboard/screen-reader users
   // aren't silently dropped when one <form> unmounts and the next mounts.
   useEffect(() => {
     if (status === "step2") step2HeadingRef.current?.focus();
     if (status === "success") successHeadingRef.current?.focus();
+    if (status === "error" || status === "step2-error") errorRef.current?.focus();
+    if (status === "idle" && resetFocusRef.current) {
+      phoneInputRef.current?.focus();
+      resetFocusRef.current = false;
+    }
   }, [status]);
+
+  useEffect(() => {
+    if (errors.phone) phoneInputRef.current?.focus();
+  }, [errors]);
 
   const validateStep1 = (): boolean => {
     const newErrors: FieldErrors = {};
@@ -109,6 +124,7 @@ export default function LeadCaptureForm({
   };
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    if (requestPendingRef.current || uploadingFiles) return;
     setUploadError(null);
     const picked = Array.from(e.target.files ?? []);
     if (picked.length === 0) return;
@@ -226,102 +242,118 @@ export default function LeadCaptureForm({
 
   const handleStep1 = async (e: FormEvent) => {
     e.preventDefault();
+    if (requestPendingRef.current) return;
     if (!validateStep1()) return;
+    requestPendingRef.current = true;
     setStatus("submitting");
     const ok = await submitLead(false);
+    requestPendingRef.current = false;
     if (ok) {
       setStatus("step2");
     } else {
       setStatus("error");
-      setTimeout(() => setStatus("idle"), 4000);
     }
   };
 
   const handleStep2 = async (e: FormEvent) => {
     e.preventDefault();
-    setStatus("submitting");
-    await submitLead(true);
-    setStatus("success");
-    setTimeout(() => {
-      setFormData({ fullName: "", phone: "", email: "", helpType: "", message: "", zip: "", filedClaim: "" });
-      setAttachments([]);
-      setLeadId(null);
-      setStatus("idle");
-    }, 5000);
+    if (requestPendingRef.current || uploadingFiles) return;
+    requestPendingRef.current = true;
+    setStatus("step2-submitting");
+    const ok = await submitLead(true);
+    requestPendingRef.current = false;
+    setStatus(ok ? "success" : "step2-error");
   };
 
   const skipStep2 = async () => {
+    if (requestPendingRef.current || uploadingFiles) return;
     if (attachments.length > 0) {
-      setStatus("submitting");
-      await submitLead(true);
+      requestPendingRef.current = true;
+      setStatus("step2-submitting");
+      const ok = await submitLead(true);
+      requestPendingRef.current = false;
+      if (!ok) {
+        setStatus("step2-error");
+        return;
+      }
     }
     setStatus("success");
-    setTimeout(() => {
-      setFormData({ fullName: "", phone: "", email: "", helpType: "", message: "", zip: "", filedClaim: "" });
-      setAttachments([]);
-      setLeadId(null);
-      setStatus("idle");
-    }, 5000);
+  };
+
+  const startAnotherReview = () => {
+    setFormData({ fullName: "", phone: "", email: "", helpType: "", message: "", zip: "", filedClaim: "" });
+    setAttachments([]);
+    setUploadError(null);
+    setErrors({});
+    setLeadId(null);
+    resetFocusRef.current = true;
+    setStatus("idle");
   };
 
   if (status === "success") {
     return (
       <m.div
+        id="claim-form"
         role="status"
         aria-live="polite"
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-[#ffffff] border border-[#1a1a2e]/8 rounded-2xl p-8 text-center"
+        className="bg-cra-card border border-cra-text/8 rounded-2xl p-6 sm:p-8 text-center"
       >
-        <div className="w-16 h-16 mx-auto mb-5 rounded-full bg-[#22c55e]/10 flex items-center justify-center">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="w-16 h-16 mx-auto mb-5 rounded-full bg-cra-teal/10 text-cra-teal flex items-center justify-center">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M20 6L9 17l-5-5" />
           </svg>
         </div>
         <h3
           ref={successHeadingRef}
           tabIndex={-1}
-          className="font-bebas text-2xl text-[#1a1a2e] mb-2"
+          className="font-bebas text-2xl text-cra-text mb-2"
         >
           {t.successHeading}
         </h3>
-        <p className="text-sm text-[#5a5a72] mb-6">
+        <p className="text-sm text-cra-muted mb-6">
           {t.successBodyPre}{" "}
           {formData.phone || t.youWord}{" "}
           {t.successBodyPost}
         </p>
-        <p className="text-xs text-[#8888a0] mb-3">{t.successNeedSooner}</p>
+        <p className="text-xs text-cra-dim mb-3">{t.successNeedSooner}</p>
         <div className="flex items-center justify-center gap-4">
           <a
             href="https://wa.me/13057331670"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-sm text-[#25d366] hover:underline"
+            className="inline-flex items-center gap-2 text-sm text-cra-teal hover:underline"
           >
             WhatsApp
           </a>
           <a
             href="tel:+13057331670"
-            className="inline-flex items-center gap-2 text-sm text-[#2563eb] hover:underline"
+            className="inline-flex items-center gap-2 text-sm text-cra-blue hover:underline"
           >
             (305) 733-1670
           </a>
         </div>
+        <button type="button" onClick={startAnotherReview} className="mt-6 text-sm text-cra-blue underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cra-blue">
+          {t.startAnotherReview}
+        </button>
       </m.div>
     );
   }
 
   // ── Step 2 — optional enrichment after lead already captured ──
-  if (status === "step2") {
+  if (status === "step2" || status === "step2-submitting" || status === "step2-error") {
     return (
       <m.form
+        id="claim-form"
+        aria-busy={savingDetails}
         onSubmit={handleStep2}
         method="post"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-[#ffffff] border border-[#1a1a2e]/8 rounded-2xl p-6 sm:p-7 flex flex-col gap-4"
+        className="bg-cra-card border border-cra-text/8 rounded-2xl p-6 sm:p-7 flex flex-col gap-4"
       >
-        <div className="flex items-center gap-2 text-[0.6rem] font-bold uppercase tracking-[0.22em] text-[#22c55e]">
+        <div className="flex items-center gap-2 text-[0.6rem] font-bold uppercase tracking-[0.22em] text-cra-teal">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M20 6L9 17l-5-5" />
           </svg>
@@ -330,44 +362,51 @@ export default function LeadCaptureForm({
         <h3
           ref={step2HeadingRef}
           tabIndex={-1}
-          className="font-bebas text-2xl text-[#1a1a2e] leading-tight"
+          className="font-bebas text-2xl text-cra-text leading-tight"
         >
           {t.step2HeadingPre}{" "}
-          <em className="font-serif italic font-medium text-[#2563eb]">
+          <em className="font-serif italic font-medium text-cra-blue">
             {t.step2HeadingEm}
           </em>{" "}
           {t.step2HeadingPost}
         </h3>
-        <p className="text-sm text-[#5a5a72] -mt-2">
+        <p className="text-sm text-cra-muted -mt-2">
           {t.step2Sub}
         </p>
+        {status === "step2-error" && (
+          <div ref={errorRef} tabIndex={-1} role="alert" className="border border-cra-blue/30 bg-cra-blue/5 rounded-lg px-4 py-3 text-sm text-cra-text focus:outline-2 focus:outline-cra-blue">
+            {t.errDetails}
+          </div>
+        )}
 
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-[#1a1a2e] mb-1.5">
+          <label htmlFor="email" className="block text-sm font-medium text-cra-text mb-1.5">
             {t.emailLabel}
           </label>
           <input
             type="email"
+            disabled={detailsBusy}
             id="email"
             name="email"
             autoComplete="email"
             value={formData.email}
             onChange={handleChange}
-            className={`${inputClass} border-[#1a1a2e]/12`}
+            className={`${inputClass} border-cra-text/12`}
             placeholder={t.emailPlaceholder}
           />
         </div>
 
         <div>
-          <label htmlFor="helpType" className="block text-sm font-medium text-[#1a1a2e] mb-1.5">
+          <label htmlFor="helpType" className="block text-sm font-medium text-cra-text mb-1.5">
             {t.helpTypeLabel}
           </label>
           <select
+            disabled={detailsBusy}
             id="helpType"
             name="helpType"
             value={formData.helpType}
             onChange={handleChange}
-            className={`${inputClass} border-[#1a1a2e]/12 appearance-none`}
+            className={`${inputClass} border-cra-text/12 appearance-none`}
           >
             <option value="">{t.helpSelect}</option>
             <option value="denied">{t.helpDenied}</option>
@@ -382,11 +421,12 @@ export default function LeadCaptureForm({
         {/* ZIP + filed-yet — qualifiers, deferred from step 1 to keep first touch light */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="zip-2" className="block text-sm font-medium text-[#1a1a2e] mb-1.5">
+            <label htmlFor="zip-2" className="block text-sm font-medium text-cra-text mb-1.5">
               {t.zipLabel}
             </label>
             <input
               type="text"
+              disabled={detailsBusy}
               id="zip-2"
               name="zip"
               value={formData.zip}
@@ -394,12 +434,12 @@ export default function LeadCaptureForm({
               inputMode="numeric"
               autoComplete="postal-code"
               maxLength={10}
-              className={`${inputClass} border-[#1a1a2e]/12`}
+              className={`${inputClass} border-cra-text/12`}
               placeholder={t.zipPlaceholder}
             />
           </div>
           <div>
-            <span className="block text-sm font-medium text-[#1a1a2e] mb-1.5">
+            <span className="block text-sm font-medium text-cra-text mb-1.5">
               {t.filedLabel}
             </span>
             <div role="radiogroup" aria-label={t.filedAria} className="flex gap-2">
@@ -413,6 +453,7 @@ export default function LeadCaptureForm({
                     key={opt.value}
                     type="button"
                     role="radio"
+                    disabled={detailsBusy}
                     aria-checked={active}
                     onClick={() =>
                       setFormData((prev) => ({
@@ -420,10 +461,10 @@ export default function LeadCaptureForm({
                         filedClaim: prev.filedClaim === opt.value ? "" : opt.value,
                       }))
                     }
-                    className={`flex-1 rounded-lg border px-4 py-3 text-sm font-medium transition-[background-color,border-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/40 ${
+                    className={`flex-1 rounded-lg border px-4 py-3 text-sm font-medium transition-[background-color,border-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cra-blue/40 ${
                       active
-                        ? "bg-[#2563eb] border-[#2563eb] text-white"
-                        : "bg-[#faf8f5] border-[#1a1a2e]/12 text-[#1a1a2e] hover:border-[#2563eb]/40"
+                        ? "bg-cra-blue border-cra-blue text-white"
+                        : "bg-cra-card-hover border-cra-text/12 text-cra-text hover:border-cra-blue/40"
                     }`}
                   >
                     {opt.label}
@@ -436,10 +477,10 @@ export default function LeadCaptureForm({
 
         {/* File uploads — denial letters, claim photos, policy documents */}
         <div>
-          <label className="block text-sm font-medium text-[#1a1a2e]">
+          <label className="block text-sm font-medium text-cra-text">
             {t.attachLabel}
           </label>
-          <p className="text-xs text-[#8888a0] mb-2">
+          <p className="text-xs text-cra-dim mb-2">
             {t.attachHint}
           </p>
 
@@ -448,18 +489,19 @@ export default function LeadCaptureForm({
               {attachments.map((a) => (
                 <li
                   key={a.path}
-                  className="flex items-center gap-2 bg-[#faf8f5] border border-[#1a1a2e]/8 rounded-lg px-3 py-2 text-sm"
+                  className="flex items-center gap-2 text-cra-blue bg-cra-card-hover border border-cra-text/8 rounded-lg px-3 py-2 text-sm"
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
                     <polyline points="14 2 14 8 20 8" />
                   </svg>
-                  <span className="flex-1 truncate text-[#1a1a2e]">{a.name}</span>
-                  <span className="text-xs text-[#5a5a72]">{formatBytes(a.size)}</span>
+                  <span className="flex-1 truncate text-cra-text">{a.name}</span>
+                  <span className="text-xs text-cra-muted">{formatBytes(a.size)}</span>
                   <button
                     type="button"
                     onClick={() => removeAttachment(a.path)}
-                    className="text-[#5a5a72] hover:text-red-500 transition-colors p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded"
+                    disabled={detailsBusy}
+                    className="text-cra-muted hover:text-red-500 transition-colors p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cra-blue/60 rounded"
                     aria-label={t.removeAria(a.name)}
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -480,13 +522,13 @@ export default function LeadCaptureForm({
                 accept={ACCEPT}
                 multiple
                 onChange={handleFileChange}
-                disabled={uploadingFiles}
+                disabled={detailsBusy}
                 className="sr-only"
                 id="lead-attachments"
               />
               <label
                 htmlFor="lead-attachments"
-                className={`inline-flex items-center gap-2 cursor-pointer bg-[#faf8f5] border border-dashed border-[#1a1a2e]/20 text-sm text-[#1a1a2e] px-4 py-2.5 rounded-lg hover:border-[#2563eb]/40 hover:bg-[#f0ede8] transition-colors ${uploadingFiles ? "opacity-60 cursor-wait" : ""}`}
+                className={`inline-flex items-center gap-2 cursor-pointer bg-cra-card-hover border border-dashed border-cra-text/20 text-sm text-cra-text px-4 py-2.5 rounded-lg hover:border-cra-blue/40 hover:bg-cra-card-hover transition-colors ${uploadingFiles ? "opacity-60 cursor-wait" : ""}`}
               >
                 {uploadingFiles ? (
                   <>
@@ -507,28 +549,29 @@ export default function LeadCaptureForm({
                   </>
                 )}
               </label>
-              <p className="text-xs text-[#8888a0] mt-1.5">
+              <p className="text-xs text-cra-dim mt-1.5">
                 {t.fileMeta(MAX_FILES - attachments.length)}
               </p>
             </>
           )}
 
           {uploadError && (
-            <p className="text-xs text-red-500 mt-2">{uploadError}</p>
+            <p role="alert" className="text-xs text-red-500 mt-2">{uploadError}</p>
           )}
         </div>
 
         <button
           type="submit"
-          disabled={uploadingFiles}
-          className="w-full bg-[#2563eb] text-white font-semibold py-3.5 rounded-lg hover:opacity-90 hover:shadow-[0_0_24px_rgba(37,99,235,0.25)] transition-[opacity,box-shadow] duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
+          disabled={detailsBusy}
+          className="w-full bg-cra-blue text-white font-semibold py-3.5 rounded-lg hover:opacity-90 hover:shadow-[0_0_24px_rgba(37,99,235,0.25)] transition-[opacity,box-shadow] duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          {t.sendButton(attachments.length)}
+          {savingDetails ? t.submitting : t.sendButton(attachments.length)}
         </button>
         <button
           type="button"
           onClick={skipStep2}
-          className="text-xs text-[#8888a0] underline hover:text-[#5a5a72] self-center"
+          disabled={detailsBusy}
+          className="text-xs text-cra-dim underline hover:text-cra-muted self-center"
         >
           {t.skip}
         </button>
@@ -539,20 +582,27 @@ export default function LeadCaptureForm({
   // ── Step 1 — phone + quick message, full-commitment CTA ──
   return (
     <m.form
+      id="claim-form"
+      aria-busy={status === "submitting"}
       onSubmit={handleStep1}
       method="post"
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: "-60px" }}
       variants={fadeInUp}
-      className="bg-[#ffffff] border border-[#1a1a2e]/8 rounded-2xl p-8 flex flex-col gap-5"
+      className="bg-cra-card border border-cra-text/8 rounded-2xl p-6 sm:p-8 flex flex-col gap-5"
     >
+      <div>
+        <h2 className="font-serif text-2xl text-cra-text">{locale === "es" ? "Revisión gratuita de su reclamo" : "Get a free claim review"}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-cra-muted">{locale === "es" ? "Cuéntenos qué pasó. Le ayudamos con el siguiente paso." : "Tell us what happened. We’ll help with the next step."}</p>
+      </div>
+
       {/* Honeypot */}
       <input type="text" name="website" tabIndex={-1} aria-hidden="true" style={{ display: "none" }} />
       <input type="text" name="company" tabIndex={-1} aria-hidden="true" style={{ display: "none" }} />
 
       {status === "error" && (
-        <div role="alert" aria-atomic="true" className="bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3 text-sm text-red-600">
+        <div ref={errorRef} tabIndex={-1} role="alert" aria-atomic="true" className="bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3 text-sm text-red-600">
           {t.errBannerPre}
           <a href="tel:+13057331670" className="underline font-semibold">(305) 733-1670</a>
           {t.errBannerPost}
@@ -561,8 +611,8 @@ export default function LeadCaptureForm({
 
       {/* Name (optional, helps personalize the callback) */}
       <div>
-        <label htmlFor="fullName" className="block text-sm font-medium text-[#1a1a2e] mb-1.5">
-          {t.nameLabel} <span className="text-[#8888a0] font-normal">{t.optional}</span>
+        <label htmlFor="fullName" className="block text-sm font-medium text-cra-text mb-1.5">
+          {t.nameLabel} <span className="text-cra-dim font-normal">{t.optional}</span>
         </label>
         <input
           type="text"
@@ -572,18 +622,19 @@ export default function LeadCaptureForm({
           onChange={handleChange}
           disabled={status === "submitting"}
           autoComplete="name"
-          className={`${inputClass} border-[#1a1a2e]/12`}
+          className={`${inputClass} border-cra-text/12`}
           placeholder={t.namePlaceholder}
         />
       </div>
 
       {/* Phone */}
       <div>
-        <label htmlFor="phone" className="block text-sm font-medium text-[#1a1a2e] mb-1.5">
+        <label htmlFor="phone" className="block text-sm font-medium text-cra-text mb-1.5">
           {t.phoneLabel}
         </label>
         <input
           type="tel"
+          ref={phoneInputRef}
           id="phone"
           name="phone"
           value={formData.phone}
@@ -593,7 +644,7 @@ export default function LeadCaptureForm({
           inputMode="tel"
           aria-invalid={errors.phone ? true : undefined}
           aria-describedby={errors.phone ? "phone-error" : undefined}
-          className={`${inputClass} ${errors.phone ? "border-red-500/50" : "border-[#1a1a2e]/12"}`}
+          className={`${inputClass} ${errors.phone ? "border-red-500/50" : "border-cra-text/12"}`}
           placeholder={t.phonePlaceholder}
         />
         {errors.phone && <p id="phone-error" className="text-xs text-red-500 mt-1">{errors.phone}</p>}
@@ -601,8 +652,8 @@ export default function LeadCaptureForm({
 
       {/* Quick message — one optional line of context, nothing more on step 1 */}
       <div>
-        <label htmlFor="message" className="block text-sm font-medium text-[#1a1a2e] mb-1.5">
-          {t.messageLabel} <span className="text-[#8888a0] font-normal">{t.optional}</span>
+        <label htmlFor="message" className="block text-sm font-medium text-cra-text mb-1.5">
+          {t.messageLabel} <span className="text-cra-dim font-normal">{t.optional}</span>
         </label>
         <textarea
           id="message"
@@ -611,21 +662,16 @@ export default function LeadCaptureForm({
           value={formData.message}
           onChange={handleChange}
           disabled={status === "submitting"}
-          className={`${inputClass} border-[#1a1a2e]/12 resize-none`}
+          className={`${inputClass} border-cra-text/12 resize-none`}
           placeholder={t.messagePlaceholder}
         />
       </div>
-
-      {/* Trust line */}
-      <p className="text-center text-sm font-semibold text-[#1a1a2e] -mb-1">
-        {t.trustLine}
-      </p>
 
       {/* Submit — two-line promise button */}
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="w-full bg-[#2563eb] text-white rounded-lg px-6 py-4 hover:opacity-90 hover:shadow-[0_0_24px_rgba(37,99,235,0.25)] transition-[opacity,box-shadow] duration-300 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex flex-col items-center gap-0.5"
+        className="w-full bg-cra-blue text-white rounded-lg px-6 py-4 hover:opacity-90 hover:shadow-[0_0_24px_rgba(37,99,235,0.25)] transition-[opacity,box-shadow] duration-300 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex flex-col items-center gap-0.5"
       >
         {status === "submitting" ? (
           <span className="inline-flex items-center gap-2 py-1">
@@ -650,12 +696,13 @@ export default function LeadCaptureForm({
       {/* Micro-social-proof — proximate to CTA, drives 59% lift (VWO data) */}
       <p className="flex items-center justify-center gap-2 text-xs text-cra-muted font-medium">
         <span aria-hidden="true">⭐</span>
-        5.0 Google rating · {totalGoogleReviewCount}+ FL homeowners helped
+        {t.reviewProof(totalGoogleReviewCount)}
       </p>
 
       {/* TCPA opt-in */}
-      <p className="text-xs text-[#8888a0] leading-relaxed text-center">
-        {t.tcpa}
+      <p className="text-xs text-cra-dim leading-relaxed text-center">
+        {t.tcpa}{" "}
+        <a href="/privacy" className="underline underline-offset-2 text-cra-muted hover:text-cra-blue">{t.privacyLink}</a>
       </p>
     </m.form>
   );

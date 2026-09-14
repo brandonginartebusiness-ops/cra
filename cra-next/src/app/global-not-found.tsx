@@ -21,13 +21,13 @@ export default function GlobalNotFound() {
       <body className="overflow-x-clip pb-20 md:pb-0">
         <SiteShell>
           <section className="min-h-[65vh] flex flex-col items-center justify-center text-center px-6 py-32">
-            <p className="font-bebas font-extrabold text-7xl md:text-8xl leading-none text-[#f0f0f5]">
+            <p className="font-bebas font-extrabold text-7xl md:text-8xl leading-none text-cra-text">
               404
             </p>
-            <h1 className="mt-4 font-bebas text-2xl md:text-3xl tracking-tight text-[#f0f0f5]">
+            <h1 className="mt-4 font-bebas text-2xl md:text-3xl tracking-tight text-cra-text">
               This page could not be found
             </h1>
-            <p className="mt-3 max-w-md text-[#c0c0d0] leading-relaxed">
+            <p className="mt-3 max-w-md text-cra-muted leading-relaxed">
               The page you&apos;re looking for doesn&apos;t exist or may have moved.
             </p>
             <Link

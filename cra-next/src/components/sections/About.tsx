@@ -11,7 +11,10 @@ const facts = [
     label: "Claims handled",
     value: "Hurricane · Water · Fire · Roof · Mold · Commercial",
   },
-  { label: "Adjuster license", value: "W549958 (Eddy D Gomez)" },
+  {
+    label: "Adjuster license",
+    value: "6-20 All-Lines · 3-20 Public Adjuster W549958 (Eddy D Gomez)",
+  },
   { label: "Firm license", value: "G084250 (Claim Remedy Adjusters)" },
 ];
 
@@ -19,12 +22,12 @@ export default function About() {
   return (
     <section
       id="about"
-      className="relative py-16 lg:py-32"
+      className="relative bg-cra-card py-16 lg:py-24"
     >
 
       <div className="relative max-w-7xl mx-auto px-6">
         {/* Blue eyebrow */}
-        <div className="flex items-center gap-3 mb-10 text-[0.55rem] font-bold uppercase tracking-[0.22em] text-[#2563eb]">
+        <div className="flex items-center gap-3 mb-10 text-xs font-bold uppercase tracking-[0.22em] text-[#2563eb]">
           <span className="w-8 h-px bg-[#2563eb]" />
           Meet your advocate
         </div>
@@ -52,15 +55,15 @@ export default function About() {
             </div>
 
             <div>
-              <h2 className="font-bebas font-extrabold text-[2.2rem] text-[#f0f0f5] leading-none tracking-tight">
+              <h2 className="font-bebas font-extrabold text-[2.2rem] text-cra-text leading-none tracking-tight">
                 Eddy D Gomez
               </h2>
-              <p className="font-serif italic text-sm text-[#60a5fa] mt-1.5">
+              <p className="font-serif italic text-sm text-cra-blue mt-1.5">
                 Licensed Public Adjuster
               </p>
             </div>
 
-            <p className="text-sm text-[#c0c0d0] leading-relaxed">
+            <p className="text-sm text-cra-muted leading-relaxed">
               Licensed by the State of Florida to represent homeowners and
               commercial property owners during the insurance claims process —
               never the insurance company.
@@ -74,11 +77,11 @@ export default function About() {
             viewport={{ once: true, margin: "-80px" }}
             variants={slideInRight}
           >
-            <p className="font-bebas font-extrabold text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.15] text-white/70 mb-12 max-w-2xl tracking-tight">
-              <strong className="text-[#f0f0f5] font-extrabold">
+            <p className="font-bebas font-extrabold text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.15] text-cra-muted mb-12 max-w-2xl tracking-tight">
+              <strong className="text-cra-text font-extrabold">
                 Every type of property claim.
               </strong>{" "}
-              <em className="font-serif italic font-medium text-[#60a5fa] not-italic" style={{ fontStyle: "italic" }}>
+              <em className="font-serif italic font-medium text-cra-blue not-italic" style={{ fontStyle: "italic" }}>
                 One dedicated advocate
               </em>{" "}
               who never works for the insurance company.
@@ -88,11 +91,11 @@ export default function About() {
               {facts.map((f, i) => (
                 <div
                   key={f.label}
-                  className={`grid grid-cols-[auto_1fr] gap-6 px-6 py-4 ${
+                  className={`grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-2 sm:gap-6 px-6 py-4 ${
                     i < facts.length - 1 ? "border-b border-[#1a1a2e]/8" : ""
                   }`}
                 >
-                  <span className="text-[0.58rem] font-bold uppercase tracking-[0.18em] text-[#2563eb] min-w-[140px]">
+                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#2563eb] min-w-[140px]">
                     {f.label}
                   </span>
                   <span className="text-sm font-medium text-[#1a1a2e]">

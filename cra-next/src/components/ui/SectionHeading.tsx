@@ -21,21 +21,21 @@ export default function SectionHeading({
   subheading,
   accent = "blue",
   className,
-  dark = true,
+  dark = false,
   as: HeadingTag = "h2",
 }: Props) {
-  const labelColor = accent === "teal" ? "text-[#0d9488]" : "text-[#2563eb]";
+  const labelColor = dark ? "text-cra-sky" : accent === "teal" ? "text-cra-teal" : "text-cra-blue";
   const headingColor = dark ? "text-[#f0f0f5]" : "text-[#1a1a2e]";
   const subheadingColor = dark ? "text-[#c0c0d0]" : "text-[#3a3a52]";
 
   return (
     <div className={`text-center ${className ?? ""}`}>
       {label && (
-        <p className={`font-serif font-semibold text-4xl md:text-5xl ${labelColor} mb-2 tracking-wide`}>
+        <p className={`font-body text-xs font-semibold uppercase tracking-[0.18em] ${labelColor} mb-4`}>
           {label}
         </p>
       )}
-      <HeadingTag className={`font-bebas font-extrabold text-2xl md:text-3xl leading-snug tracking-tight ${headingColor}`}>
+      <HeadingTag className={`font-serif text-3xl md:text-5xl leading-[1.15] tracking-tight ${headingColor}`}>
         {typeof heading === "string" ? (
           /* Internal-only strings may contain <br/> and <span> for styling.
              All values are hardcoded in our own components — never user input. */
@@ -45,7 +45,7 @@ export default function SectionHeading({
         )}
       </HeadingTag>
       {subheading && (
-        <p className={`mt-4 text-lg md:text-xl leading-relaxed ${subheadingColor} max-w-2xl mx-auto`}>
+        <p className={`mt-5 text-base md:text-lg leading-relaxed ${subheadingColor} max-w-2xl mx-auto`}>
           {subheading}
         </p>
       )}

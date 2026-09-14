@@ -43,7 +43,7 @@ export default function SocialProof() {
           <span className="inline-flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-[#8888a0] mb-3">
             Social proof
           </span>
-          <h2 className="font-bebas text-4xl md:text-5xl lg:text-6xl text-[#f0f0f5] leading-none tracking-tight">
+          <h2 className="font-bebas text-4xl md:text-5xl lg:text-6xl text-cra-text leading-none tracking-tight">
             What clients say.<br className="md:hidden" /> What we recover.
           </h2>
         </m.div>

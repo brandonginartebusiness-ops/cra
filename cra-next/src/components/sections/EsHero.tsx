@@ -2,9 +2,7 @@ import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import LeadCaptureForm from "@/components/ui/LeadCaptureForm";
 import { getDict } from "@/i18n/dictionaries";
 
-// Spanish hero. Mirrors the English Hero.tsx layout/CSS (.hero-fade entrance,
-// server-rendered LCP) exactly — only the copy differs (from the es dictionary).
-// Kept as a separate file so the live English hero carries zero risk.
+// Spanish copy retains its localized layout on the shared explicit navy surface.
 const t = getDict("es").hero;
 
 type ScoreItem =
@@ -19,8 +17,8 @@ const scorecard: ScoreItem[] = [
 
 export default function EsHero() {
   return (
-    <section id="hero" className="relative min-h-svh">
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-14 pt-32 pb-16 min-h-svh grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">
+    <section id="hero" className="relative bg-cra-navy text-cra-on-dark">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-14 pt-28 pb-14 lg:pt-36 grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">
         {/* LEFT — copy + trust */}
         <div className="flex flex-col items-start text-left">
           <div className="hero-fade inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-full bg-white/5 border border-white/12 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-[#c0c0d0]">
@@ -39,7 +37,7 @@ export default function EsHero() {
               {t.headlineLine1}
               <br />
               {t.headlineLine2}{" "}
-              <span className="text-gradient">{t.headlineAccent}</span>
+              <span className="text-cra-sky">{t.headlineAccent}</span>
             </span>
           </h1>
 
@@ -85,7 +83,7 @@ export default function EsHero() {
                     <span className={c.emphasis ? "text-[#60a5fa]" : ""}>{c.val}</span>
                   )}
                   {c.suffix && (
-                    <span className="text-[#8888a0] font-semibold ml-1">{c.suffix}</span>
+                    <span className="text-cra-on-dark-muted font-semibold ml-1">{c.suffix}</span>
                   )}
                 </div>
                 <div className="mt-1.5 text-[0.55rem] font-bold uppercase tracking-[0.18em] text-[#c0c0d0]">

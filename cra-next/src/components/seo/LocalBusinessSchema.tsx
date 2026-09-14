@@ -15,7 +15,7 @@ export default function LocalBusinessSchema() {
         email: "office@cradjusters.com",
         address: {
           "@type": "PostalAddress",
-          streetAddress: "7900 Oak Ln Suite 400",
+          streetAddress: "7900 Oak Ln #400",
           addressLocality: "Miami Lakes",
           addressRegion: "FL",
           postalCode: "33016",
@@ -66,7 +66,7 @@ export default function LocalBusinessSchema() {
         aggregateRating: {
           "@type": "AggregateRating",
           ratingValue: "5.0",
-          reviewCount: 45,
+          reviewCount: 54,
           bestRating: "5",
           worstRating: "1",
         },

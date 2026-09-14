@@ -33,7 +33,6 @@ const simpleLinks = [
   { label: "About", href: "/about" },
   { label: "Reviews", href: "/reviews" },
   { label: "FAQ", href: "/faq" },
-  { label: "Contact Us", href: "/contact" },
 ];
 
 function Chevron({ open }: { open: boolean }) {
@@ -55,6 +54,162 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
+  // Desktop dropdown group: opens on hover or keyboard focus-within.
+  const Dropdown = ({
+    id,
+    label,
+    items,
+    allHref,
+    allLabel,
+    openMenu, setOpenMenu, isActive, linkClass,
+  }: {
+    id: string;
+    label: string;
+    items: { label: string; href: string }[];
+    allHref: string;
+    allLabel: string;
+    openMenu: string | null;
+    setOpenMenu: React.Dispatch<React.SetStateAction<string | null>>;
+    isActive: (href: string) => boolean;
+    linkClass: (active: boolean) => string;
+  }) => {
+    const groupActive = isActive(allHref);
+    const isOpen = openMenu === id;
+    return (
+      <li
+        className="relative"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setOpenMenu(null);
+            e.currentTarget.querySelector("button")?.focus();
+          }
+        }}
+        onMouseEnter={() => setOpenMenu(id)}
+        onMouseLeave={() => setOpenMenu((cur) => (cur === id ? null : cur))}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+            setOpenMenu((cur) => (cur === id ? null : cur));
+          }
+        }}
+      >
+        <button
+          type="button"
+          aria-haspopup="true"
+          aria-expanded={isOpen}
+          onClick={() => setOpenMenu((cur) => (cur === id ? null : id))}
+          className={`flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm ${linkClass(
+            groupActive
+          )}`}
+        >
+          {label}
+          <Chevron open={isOpen} />
+        </button>
+
+        <div
+          inert={!isOpen}
+          aria-hidden={!isOpen}
+          className={`absolute left-0 top-full pt-3 transition-[opacity,transform] duration-200 ${
+            isOpen
+              ? "visible opacity-100 translate-y-0 pointer-events-auto"
+              : "invisible opacity-0 -translate-y-1 pointer-events-none"
+          }`}
+        >
+          <div className="min-w-[230px] bg-[#1f1f33] border border-white/10 rounded-xl shadow-2xl p-2">
+            <ul className="flex flex-col">
+              {items.map((it) => (
+                <li key={it.href}>
+                  <Link
+                  prefetch={false}
+                    href={it.href}
+                    aria-current={isActive(it.href) ? "page" : undefined}
+                    className={`block rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 ${
+                      isActive(it.href)
+                        ? "bg-white/10 text-white"
+                        : "text-white/70 hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    {it.label}
+                  </Link>
+                </li>
+              ))}
+              <li className="mt-1 border-t border-white/10 pt-1">
+                <Link
+                  prefetch={false}
+                  href={allHref}
+                  className="block rounded-lg px-3 py-2 text-sm font-semibold text-[#60a5fa] hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
+                >
+                  {allLabel} &rarr;
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </li>
+    );
+  };
+
+
+  // Mobile accordion group.
+  const MobileGroup = ({
+    id,
+    label,
+    items,
+    allHref,
+    allLabel,
+    mobileGroup, setMobileGroup, isActive,
+  }: {
+    id: string;
+    label: string;
+    items: { label: string; href: string }[];
+    allHref: string;
+    allLabel: string;
+    mobileGroup: string | null;
+    setMobileGroup: React.Dispatch<React.SetStateAction<string | null>>;
+    isActive: (href: string) => boolean;
+  }) => {
+    const expanded = mobileGroup === id;
+    return (
+      <li>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setMobileGroup((cur) => (cur === id ? null : id))}
+          className="flex items-center gap-2 text-2xl font-semibold text-white/60 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm"
+        >
+          {label}
+          <Chevron open={expanded} />
+        </button>
+        {expanded && (
+          <ul className="mt-3 ml-3 flex flex-col gap-3 border-l border-white/10 pl-4">
+            {items.map((it) => (
+              <li key={it.href}>
+                <Link
+                  prefetch={false}
+                  href={it.href}
+                  aria-current={isActive(it.href) ? "page" : undefined}
+                  className={`text-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm ${
+                    isActive(it.href) ? "text-white" : "text-white/55 hover:text-white"
+                  }`}
+                >
+                  {it.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                  prefetch={false}
+                href={allHref}
+                className="text-lg font-semibold text-[#60a5fa] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm"
+              >
+                {allLabel} &rarr;
+              </Link>
+            </li>
+          </ul>
+        )}
+      </li>
+    );
+  };
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -63,6 +218,7 @@ export default function Navbar() {
   const [previousPathname, setPreviousPathname] = useState<string | null>(null);
   const pathname = usePathname();
   const drawerRef = useRef<HTMLDivElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
   if (pathname !== previousPathname) {
     setPreviousPathname(pathname);
@@ -79,11 +235,14 @@ export default function Navbar() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenMenu(null);
+      if (e.key === "Escape") {
+        setOpenMenu(null);
+        if (open) { setOpen(false); menuTriggerRef.current?.focus(); }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [open]);
 
   // While the mobile drawer is open, mark <body> so the floating contact
   // launcher and the sticky bottom CTA hide themselves (they sit above the
@@ -108,139 +267,6 @@ export default function Navbar() {
       active ? "text-white" : "text-white/60 hover:text-white"
     }`;
 
-  // Desktop dropdown group: opens on hover or keyboard focus-within.
-  const Dropdown = ({
-    id,
-    label,
-    items,
-    allHref,
-    allLabel,
-  }: {
-    id: string;
-    label: string;
-    items: { label: string; href: string }[];
-    allHref: string;
-    allLabel: string;
-  }) => {
-    const groupActive = isActive(allHref);
-    const isOpen = openMenu === id;
-    return (
-      <li
-        className="relative"
-        onMouseEnter={() => setOpenMenu(id)}
-        onMouseLeave={() => setOpenMenu((cur) => (cur === id ? null : cur))}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-            setOpenMenu((cur) => (cur === id ? null : cur));
-          }
-        }}
-      >
-        <button
-          type="button"
-          aria-haspopup="true"
-          aria-expanded={isOpen}
-          onClick={() => setOpenMenu((cur) => (cur === id ? null : id))}
-          className={`flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm ${linkClass(
-            groupActive
-          )}`}
-        >
-          {label}
-          <Chevron open={isOpen} />
-        </button>
-
-        <div
-          className={`absolute left-0 top-full pt-3 transition-[opacity,transform] duration-200 ${
-            isOpen
-              ? "opacity-100 translate-y-0 pointer-events-auto"
-              : "opacity-0 -translate-y-1 pointer-events-none"
-          }`}
-        >
-          <div className="min-w-[230px] bg-[#1f1f33] border border-white/10 rounded-xl shadow-2xl p-2">
-            <ul className="flex flex-col">
-              {items.map((it) => (
-                <li key={it.href}>
-                  <Link
-                    href={it.href}
-                    aria-current={isActive(it.href) ? "page" : undefined}
-                    className={`block rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 ${
-                      isActive(it.href)
-                        ? "bg-white/10 text-white"
-                        : "text-white/70 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    {it.label}
-                  </Link>
-                </li>
-              ))}
-              <li className="mt-1 border-t border-white/10 pt-1">
-                <Link
-                  href={allHref}
-                  className="block rounded-lg px-3 py-2 text-sm font-semibold text-[#60a5fa] hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
-                >
-                  {allLabel} &rarr;
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </li>
-    );
-  };
-
-  // Mobile accordion group.
-  const MobileGroup = ({
-    id,
-    label,
-    items,
-    allHref,
-    allLabel,
-  }: {
-    id: string;
-    label: string;
-    items: { label: string; href: string }[];
-    allHref: string;
-    allLabel: string;
-  }) => {
-    const expanded = mobileGroup === id;
-    return (
-      <li>
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setMobileGroup((cur) => (cur === id ? null : id))}
-          className="flex items-center gap-2 text-2xl font-semibold text-white/60 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm"
-        >
-          {label}
-          <Chevron open={expanded} />
-        </button>
-        {expanded && (
-          <ul className="mt-3 ml-3 flex flex-col gap-3 border-l border-white/10 pl-4">
-            {items.map((it) => (
-              <li key={it.href}>
-                <Link
-                  href={it.href}
-                  aria-current={isActive(it.href) ? "page" : undefined}
-                  className={`text-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm ${
-                    isActive(it.href) ? "text-white" : "text-white/55 hover:text-white"
-                  }`}
-                >
-                  {it.label}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link
-                href={allHref}
-                className="text-lg font-semibold text-[#60a5fa] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm"
-              >
-                {allLabel} &rarr;
-              </Link>
-            </li>
-          </ul>
-        )}
-      </li>
-    );
-  };
 
   return (
     <>
@@ -263,8 +289,9 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop links */}
-          <ul className="hidden lg:flex items-center gap-7">
+          <ul className="hidden lg:flex items-center gap-5">
             <Dropdown
+              openMenu={openMenu} setOpenMenu={setOpenMenu} isActive={isActive} linkClass={linkClass}
               id="services"
               label="Services"
               items={serviceLinks}
@@ -272,15 +299,17 @@ export default function Navbar() {
               allLabel="All services"
             />
             <Dropdown
+              openMenu={openMenu} setOpenMenu={setOpenMenu} isActive={isActive} linkClass={linkClass}
               id="areas"
               label="Areas"
               items={areaLinks}
               allHref="/areas"
-              allLabel="View all 35 areas"
+              allLabel={`View all ${cities.length} areas`}
             />
             {simpleLinks.map((l) => (
               <li key={l.href}>
                 <Link
+                  prefetch={false}
                   href={l.href}
                   aria-current={isActive(l.href) ? "page" : undefined}
                   className={linkClass(isActive(l.href))}
@@ -294,6 +323,7 @@ export default function Navbar() {
           <div className="flex items-center gap-3">
             <LangToggle />
             <Link
+                  prefetch={false}
               href="/contact"
               className="hidden sm:inline-flex items-center gap-2 bg-[#2563eb] text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:opacity-90 hover:-translate-y-0.5 transition-[opacity,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
             >
@@ -302,6 +332,7 @@ export default function Navbar() {
 
             {/* Hamburger */}
             <button
+              ref={menuTriggerRef}
               onClick={() => setOpen(!open)}
               className="lg:hidden flex flex-col gap-1.5 p-2 min-h-[44px] min-w-[44px] items-center justify-center cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -338,6 +369,7 @@ export default function Navbar() {
         <div className="min-h-full flex flex-col justify-center px-8 pt-24 pb-[calc(6rem+env(safe-area-inset-bottom))]">
         <ul className="flex flex-col gap-6">
           <MobileGroup
+            mobileGroup={mobileGroup} setMobileGroup={setMobileGroup} isActive={isActive}
             id="services"
             label="Services"
             items={serviceLinks}
@@ -345,15 +377,17 @@ export default function Navbar() {
             allLabel="All services"
           />
           <MobileGroup
+            mobileGroup={mobileGroup} setMobileGroup={setMobileGroup} isActive={isActive}
             id="areas"
             label="Areas"
             items={areaLinks}
             allHref="/areas"
-            allLabel="View all 35 areas"
+            allLabel={`View all ${cities.length} areas`}
           />
           {simpleLinks.map((l) => (
             <li key={l.href}>
               <Link
+                  prefetch={false}
                 href={l.href}
                 aria-current={isActive(l.href) ? "page" : undefined}
                 className={`text-2xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm ${
@@ -371,7 +405,7 @@ export default function Navbar() {
             but this drawer still renders, so tablet users keep a call action. */}
         <a
           href="tel:+13057331670"
-          className="mt-10 hidden md:inline-flex items-center justify-center bg-[#2563eb] text-white font-semibold py-4 rounded-full text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
+          className="mt-10 inline-flex items-center justify-center bg-[#2563eb] text-white font-semibold py-4 rounded-full text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
         >
           Call Now
         </a>

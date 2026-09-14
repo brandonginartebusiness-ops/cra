@@ -229,7 +229,7 @@ export default function FloridaMap() {
         return (
           <g key={city.name}>
             {city.highlight && (
-              <circle cx={cx} cy={cy} r={14} fill="rgba(59,130,246,0.14)" className="animate-pulse" />
+              <circle cx={cx} cy={cy} r={14} fill="rgba(59,130,246,0.14)"  />
             )}
             <circle
               cx={cx}
@@ -242,7 +242,7 @@ export default function FloridaMap() {
               y={cy + city.dy}
               textAnchor={city.anchor}
               fontSize="8.5"
-              fill="#9999aa"
+              fill="var(--color-cra-muted)"
               fontFamily="sans-serif"
             >
               {city.name}

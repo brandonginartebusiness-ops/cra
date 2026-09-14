@@ -79,13 +79,13 @@ export default function AreasContent() {
             variants={fadeInUp}
             className="max-w-3xl"
           >
-            <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[#60a5fa] mb-4">
+            <span className="inline-block text-xs font-semibold uppercase tracking-widest text-cra-blue mb-4">
               Statewide Coverage
             </span>
-            <h1 className="font-bebas font-extrabold text-5xl md:text-6xl lg:text-7xl text-[#f0f0f5] leading-none tracking-tight mb-5">
+            <h1 className="font-bebas font-extrabold text-5xl md:text-6xl lg:text-7xl text-cra-text leading-none tracking-tight mb-5">
               Public Adjusters<br />Across Florida
             </h1>
-            <p className="text-lg text-[#c0c0d0] leading-relaxed max-w-xl">
+            <p className="text-lg text-cra-muted leading-relaxed max-w-xl">
               Licensed to represent homeowners and businesses in all 67 Florida
               counties. Find your county below for local claim expertise.
             </p>
@@ -94,7 +94,7 @@ export default function AreasContent() {
       </section>
 
       {/* ── Map + Stats ───────────────────────────────────────────── */}
-      <section className="py-14 lg:py-28 border-t border-white/8">
+      <section className="py-14 lg:py-28 border-t border-cra-border">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-14 items-center">
             <m.div
@@ -117,7 +117,7 @@ export default function AreasContent() {
                 label="Our reach"
                 heading="All of Florida.<br/>Every county."
               />
-              <p className="text-base text-[#c0c0d0] leading-relaxed mt-4 mb-8">
+              <p className="text-base text-cra-muted leading-relaxed mt-4 mb-8">
                 Claim Remedy Adjusters is a licensed Florida public adjusting
                 firm based in Miami Lakes. We represent property owners from
                 Pensacola to Key West — wherever your property is, we can
@@ -128,17 +128,17 @@ export default function AreasContent() {
                   <AnimatedCounter
                     value={cities.length}
                     format="integer"
-                    className="font-bebas font-bold text-3xl text-[#60a5fa]"
+                    className="font-bebas font-bold text-3xl text-cra-blue"
                   />
-                  <p className="text-[0.65rem] uppercase tracking-wider text-[#a0a0b0] mt-1">Cities</p>
+                  <p className="text-[0.65rem] uppercase tracking-wider text-cra-muted mt-1">Cities</p>
                 </div>
                 <div className="bg-[#ffffff] rounded-xl p-4 text-center">
                   <AnimatedCounter
                     value={orderedCounties.length}
                     format="integer"
-                    className="font-bebas font-bold text-3xl text-[#60a5fa]"
+                    className="font-bebas font-bold text-3xl text-cra-blue"
                   />
-                  <p className="text-[0.65rem] uppercase tracking-wider text-[#a0a0b0] mt-1">Counties</p>
+                  <p className="text-[0.65rem] uppercase tracking-wider text-cra-muted mt-1">Counties</p>
                 </div>
                 <div className="bg-[#ffffff] rounded-xl p-4 text-center">
                   <AnimatedCounter
@@ -146,14 +146,14 @@ export default function AreasContent() {
                     format="decimal"
                     decimals={1}
                     suffix="★"
-                    className="font-bebas font-bold text-3xl text-[#60a5fa]"
+                    className="font-bebas font-bold text-3xl text-cra-blue"
                   />
-                  <p className="text-[0.65rem] uppercase tracking-wider text-[#a0a0b0] mt-1">Google</p>
+                  <p className="text-[0.65rem] uppercase tracking-wider text-cra-muted mt-1">Google</p>
                 </div>
               </div>
               <a
                 href="tel:+13057331670"
-                className="inline-flex items-center gap-3 bg-white/5 border border-white/12 text-[#f0f0f5] font-semibold px-7 py-3.5 rounded-full hover:border-[#2563eb]/40 hover:bg-white/8 hover:shadow-[0_0_24px_rgba(37,99,235,0.18)] transition-[border-color,box-shadow,background-color] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
+                className="inline-flex items-center gap-3 bg-cra-card border border-cra-border text-cra-text font-semibold px-7 py-3.5 rounded-full hover:border-[#2563eb]/40 hover:bg-white/8 hover:shadow-[0_0_24px_rgba(37,99,235,0.18)] transition-[border-color,box-shadow,background-color] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
@@ -166,7 +166,7 @@ export default function AreasContent() {
       </section>
 
       {/* ── County Accordions ─────────────────────────────────────── */}
-      <section className="py-14 lg:py-28 border-t border-white/8">
+      <section className="py-14 lg:py-28 border-t border-cra-border">
         <div className="max-w-5xl mx-auto px-6">
           <m.div
             initial="hidden"
@@ -200,20 +200,20 @@ export default function AreasContent() {
                     onClick={() => toggle(county)}
                     aria-expanded={isOpen}
                     aria-controls={`county-${county.replace(/\s+/g, "-")}`}
-                    className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left hover:bg-white/[0.03] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2563eb]/60"
+                    className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left hover:bg-cra-bg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2563eb]/60"
                   >
                     <div className="flex items-center gap-4 min-w-0">
                       <span
-                        className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#2563eb]/15 border border-[#2563eb]/30 text-[#60a5fa] text-sm font-semibold tabular-nums flex-shrink-0"
+                        className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#2563eb]/15 border border-[#2563eb]/30 text-cra-blue text-sm font-semibold tabular-nums flex-shrink-0"
                         aria-hidden="true"
                       >
                         {countyCities.length}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-base md:text-lg font-semibold text-[#f0f0f5] truncate">
+                        <p className="text-base md:text-lg font-semibold text-cra-text truncate">
                           {county}
                         </p>
-                        <p className="text-xs text-[#a0a0b0] truncate">
+                        <p className="text-xs text-cra-muted truncate">
                           {countyCities.length} {countyCities.length === 1 ? "city" : "cities"} served
                         </p>
                       </div>
@@ -229,7 +229,7 @@ export default function AreasContent() {
                       strokeLinejoin="round"
                       animate={{ rotate: isOpen ? 180 : 0 }}
                       transition={{ duration: 0.2 }}
-                      className="text-[#60a5fa] flex-shrink-0"
+                      className="text-cra-blue flex-shrink-0"
                       aria-hidden="true"
                     >
                       <path d="M6 9l6 6 6-6" />
@@ -247,19 +247,19 @@ export default function AreasContent() {
                         transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
                         className="overflow-hidden"
                       >
-                        <div className="px-6 pb-6 pt-2 border-t border-white/8">
+                        <div className="px-6 pb-6 pt-2 border-t border-cra-border">
                           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-4">
                             {countyCities.map((city) => (
                               <Link
                                 key={city.slug}
                                 href={`/areas/${city.slug}`}
-                                className="group flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-white/[0.03] border border-white/8 hover:border-[#2563eb]/35 hover:bg-white/[0.06] transition-[border-color,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
+                                className="group flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-cra-bg border border-cra-border hover:border-[#2563eb]/35 hover:bg-cra-bg-secondary transition-[border-color,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
                               >
-                                <span className="text-sm font-medium text-[#f0f0f5] group-hover:text-[#60a5fa] transition-colors">
+                                <span className="text-sm font-medium text-cra-text group-hover:text-cra-blue transition-colors">
                                   {city.city}
                                 </span>
                                 <svg
-                                  className="w-3.5 h-3.5 text-[#a0a0b0] group-hover:text-[#60a5fa] group-hover:translate-x-0.5 transition-[color,transform] duration-200 flex-shrink-0"
+                                  className="w-3.5 h-3.5 text-cra-muted group-hover:text-cra-blue group-hover:translate-x-0.5 transition-[color,transform] duration-200 flex-shrink-0"
                                   fill="none"
                                   viewBox="0 0 24 24"
                                   stroke="currentColor"
@@ -283,7 +283,7 @@ export default function AreasContent() {
       </section>
 
       {/* ── CTA ──────────────────────────────────────────────────── */}
-      <section className="py-16 lg:py-20 border-t border-white/8">
+      <section className="py-16 lg:py-20 border-t border-cra-border">
         <div className="max-w-7xl mx-auto px-6 text-center">
           <m.div
             initial="hidden"
@@ -291,10 +291,10 @@ export default function AreasContent() {
             viewport={{ once: true, margin: "-60px" }}
             variants={fadeInUp}
           >
-            <h2 className="font-bebas font-extrabold text-3xl md:text-4xl text-[#f0f0f5] leading-none tracking-tight mb-3">
+            <h2 className="font-bebas font-extrabold text-3xl md:text-4xl text-cra-text leading-none tracking-tight mb-3">
               Don&apos;t see your county?
             </h2>
-            <p className="text-base text-[#c0c0d0] mb-7">
+            <p className="text-base text-cra-muted mb-7">
               We&apos;re licensed statewide. Call us — we serve all 67 Florida counties.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -306,12 +306,12 @@ export default function AreasContent() {
               </Link>
               <a
                 href="tel:+13057331670"
-                className="inline-flex items-center gap-3 bg-white/5 border border-white/12 text-[#f0f0f5] font-semibold px-7 py-3.5 rounded-full hover:border-[#2563eb]/40 hover:bg-white/8 transition-[border-color,background-color] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
+                className="inline-flex items-center gap-3 bg-cra-card border border-cra-border text-cra-text font-semibold px-7 py-3.5 rounded-full hover:border-[#2563eb]/40 hover:bg-white/8 transition-[border-color,background-color] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
               >
                 Call (305) 733-1670
               </a>
             </div>
-            <p className="text-xs text-[#9999aa] mt-4">No recovery, no fee.</p>
+            <p className="text-xs text-cra-muted mt-4">No recovery, no fee.</p>
           </m.div>
         </div>
       </section>

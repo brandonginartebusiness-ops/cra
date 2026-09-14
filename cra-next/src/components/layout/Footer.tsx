@@ -32,9 +32,9 @@ const footerCities = FOOTER_CITY_SLUGS.map((slug) =>
 ).filter((c): c is (typeof cities)[number] => Boolean(c));
 
 const linkClass =
-  "text-sm text-white/50 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm break-words";
+  "text-sm text-white/70 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm break-words";
 const headingClass =
-  "text-[0.65rem] font-semibold uppercase tracking-widest text-white/55 mb-3";
+  "text-[0.65rem] font-semibold uppercase tracking-widest text-white/70 mb-3";
 
 function FooterColumn({
   heading,
@@ -53,7 +53,7 @@ function FooterColumn({
       <ul className="flex flex-col gap-2">
         {links.map(([label, href]) => (
           <li key={href}>
-            <Link href={href} className={linkClass}>
+            <Link prefetch={false} href={href} className={linkClass}>
               {label}
             </Link>
           </li>
@@ -61,6 +61,7 @@ function FooterColumn({
         {allHref && (
           <li>
             <Link
+              prefetch={false}
               href={allHref}
               className="text-sm font-semibold text-[#60a5fa] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm"
             >
@@ -93,7 +94,7 @@ export default function Footer() {
               height={36}
               style={{ height: 36, width: "auto", maxWidth: 160 }}
             />
-            <p className="text-xs text-white/55 leading-relaxed max-w-[220px]">
+            <p className="text-xs text-white/70 leading-relaxed max-w-[220px]">
               Licensed Florida public adjusters. We fight for homeowners — never insurance companies. No recovery, no fee.
             </p>
           </div>
@@ -116,7 +117,7 @@ export default function Footer() {
           <div className="min-w-0 flex flex-col gap-6">
             <div>
               <p className={headingClass}>Contact</p>
-              <ul className="flex flex-col gap-2 text-sm text-white/50">
+              <ul className="flex flex-col gap-2 text-sm text-white/70">
                 <li>
                   <a href="tel:+13057331670" className={linkClass}>
                     (305) 733-1670
@@ -142,7 +143,7 @@ export default function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram"
-            className="text-white/55 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm"
+            className="text-white/70 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm"
           >
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="2" y="2" width="20" height="20" rx="5" />
@@ -155,7 +156,7 @@ export default function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Facebook"
-            className="text-white/55 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm"
+            className="text-white/70 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60 rounded-sm"
           >
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
               <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" />
@@ -165,10 +166,10 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="border-t border-white/10 pt-4 flex flex-col gap-3">
-          <p className="text-[11px] text-white/55 leading-relaxed max-w-4xl">
+          <p className="text-[11px] text-white/70 leading-relaxed max-w-4xl">
             <strong className="text-white/60">Disclaimer:</strong> Case results referenced on this website (including any specific recovery amounts) describe outcomes for individual clients in specific circumstances. Individual case results vary based on the facts of the claim, the insurance policy, applicable law, and other factors. Past results do not guarantee future outcomes. This website does not provide legal advice. No attorney-client relationship is created by use of this site.
           </p>
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-1 text-xs text-white/55">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-1 text-xs text-white/70">
             <p>&copy; {new Date().getFullYear()} Claim Remedy Adjusters. All rights reserved.</p>
             <p>License W549958 &mdash; Licensed Florida Public Adjuster</p>
           </div>

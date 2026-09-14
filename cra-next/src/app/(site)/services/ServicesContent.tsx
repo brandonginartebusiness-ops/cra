@@ -25,7 +25,6 @@ export default function ServicesContent() {
                 label="Our services"
                 heading="Property damage claims handled<br/>with Florida-specific experience."
                 subheading="We focus exclusively on property damage insurance claims in Florida. Claim Remedy is built to move quickly, document thoroughly, and fight for the recovery your policy should support."
-                dark
               />
             </m.div>
 

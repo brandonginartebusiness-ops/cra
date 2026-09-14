@@ -24,4 +24,9 @@ export const faqs = [
     answer:
       "Every claim is different, but most claims settle within 30\u201390 days once we have filed all documentation. Complex or disputed claims may take longer, but we keep you informed at every step and push for the fastest possible resolution.",
   },
+  {
+    question: "My pipes are cast iron or polybutylene \u2014 will my claim be covered?",
+    answer:
+      "Older cast-iron and polybutylene plumbing, common in South Florida homes built before the 1980s, fails from the inside out \u2014 corroding or cracking long before a leak becomes visible. Insurers sometimes try to treat these failures as maintenance issues instead of a sudden, covered loss. We document the pipe material, the failure point, and the resulting damage to build the strongest possible case for coverage.",
+  },
 ];

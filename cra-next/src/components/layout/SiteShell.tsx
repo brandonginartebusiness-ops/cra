@@ -1,7 +1,6 @@
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import WhatsAppFAB from "@/components/layout/WhatsAppFAB";
-import StickyMobileCTA from "@/components/layout/StickyMobileCTA";
 import ChatWidget from "@/components/ui/ChatWidget";
 import LocalBusinessSchema from "@/components/seo/LocalBusinessSchema";
 import TransitionWrapper from "@/components/ui/TransitionWrapper";
@@ -17,7 +16,6 @@ import MotionProvider from "@/components/ui/MotionProvider";
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <div className="cra-aurora" aria-hidden="true" />
       <TrackingScripts />
       <PreconnectHints />
       <a
@@ -36,7 +34,6 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         <WhatsAppFAB />
         <ChatWidget />
       </MotionProvider>
-      <StickyMobileCTA />
       <Analytics />
       <SpeedInsights />
     </>

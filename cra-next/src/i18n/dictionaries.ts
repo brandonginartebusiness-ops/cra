@@ -29,6 +29,10 @@ export interface LeadFormStrings {
   ctaSub: string;
   submitting: string;
   tcpa: string;
+  privacyLink: string;
+  reviewProof: (count: number) => string;
+  errDetails: string;
+  startAnotherReview: string;
   // success
   successHeading: string;
   successBodyPre: string;
@@ -145,7 +149,11 @@ const en: Dict = {
     ctaDefault: "Claim my free review",
     ctaSub: "We call you within the hour.",
     submitting: "Submitting...",
-    tcpa: "By submitting, you agree to receive calls and SMS from Claim Remedy Adjusters about your claim. Reply STOP to opt out. Msg & data rates may apply. Your info is never shared.",
+    tcpa: "By submitting, you agree to receive calls and SMS from Claim Remedy Adjusters about your claim. Reply STOP to opt out. Msg & data rates may apply.",
+    privacyLink: "How we use your information",
+    reviewProof: (count) => `5.0 Google rating · ${count}+ FL homeowners helped`,
+    errDetails: "Your review request was received, but we couldn't save these optional details. Your entries are still here. Please try sending them again, or share them with us on the call.",
+    startAnotherReview: "Start another claim review",
     successHeading: "Got it — we'll call within the hour.",
     successBodyPre: "Your claim review request is in. Eddy or a team member will ring",
     successBodyPost: "shortly.",
@@ -255,7 +263,11 @@ const es: Dict = {
     ctaDefault: "Reciba su revisión gratis",
     ctaSub: "Le devolvemos la llamada dentro de una hora.",
     submitting: "Enviando...",
-    tcpa: "Al enviar, acepta recibir llamadas y mensajes SMS de Claim Remedy Adjusters sobre su reclamo. Responda STOP para cancelar. Pueden aplicar tarifas de mensajes y datos. Su información nunca se comparte.",
+    tcpa: "Al enviar, acepta recibir llamadas y mensajes SMS de Claim Remedy Adjusters sobre su reclamo. Responda STOP para cancelar. Pueden aplicar tarifas de mensajes y datos.",
+    privacyLink: "Cómo usamos su información (en inglés)",
+    reviewProof: (count) => `5.0 en Google · ${count}+ propietarios de Florida atendidos`,
+    errDetails: "Recibimos su solicitud de revisión, pero no pudimos guardar estos datos opcionales. Los datos que ingresó siguen aquí. Intente enviarlos de nuevo o compártalos durante la llamada.",
+    startAnotherReview: "Iniciar otra revisión de reclamo",
     successHeading: "Listo — le llamamos dentro de una hora.",
     successBodyPre: "Recibimos su solicitud de revisión. Eddy o un miembro del equipo llamará a",
     successBodyPost: "en breve.",

@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import { m, AnimatePresence } from "framer-motion";
+import StickyMobileCTA from "@/components/layout/StickyMobileCTA";
+import { usePathname } from "next/navigation";
 import { WA_LINK, WhatsAppIcon } from "@/components/layout/WhatsAppFAB";
 
 interface Message {
@@ -57,7 +59,8 @@ function ToggleIcon({ closed }: { closed: boolean }) {
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [dialOpen, setDialOpen] = useState(false);
-  const [scrollHidden, setScrollHidden] = useState(false);
+  const pathname = usePathname();
+  const spanish = pathname === "/es" || pathname.startsWith("/es/");
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -65,26 +68,6 @@ export default function ChatWidget() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const desktopTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
-
-  // Mobile only: hide the contact launcher while someone is actively
-  // scrolling down through a page (it sits on top of content on small
-  // screens), and bring it back the moment they scroll up or stop.
-  useEffect(() => {
-    let lastY = window.scrollY;
-    let ticking = false;
-    function onScroll() {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const y = window.scrollY;
-        setScrollHidden(y > lastY && y > 160);
-        lastY = y;
-        ticking = false;
-      });
-    }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // Opening greeting
   useEffect(() => {
@@ -115,16 +98,17 @@ export default function ChatWidget() {
   // is visible — the panel isn't a focus trap, but it still needs a
   // keyboard-only way to dismiss it and somewhere for focus to land after.
   useEffect(() => {
-    if (!open) return;
+    if (!open && !dialOpen) return;
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
       setOpen(false);
+      setDialOpen(false);
       desktopTriggerRef.current?.focus();
       mobileTriggerRef.current?.focus();
     }
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open]);
+  }, [open, dialOpen]);
 
   async function handleSend() {
     const text = input.trim();
@@ -195,25 +179,11 @@ export default function ChatWidget() {
   }
 
   const dialClosedIcon = open || dialOpen;
-  const mobileHidden = scrollHidden && !dialOpen && !open;
 
   return (
     <>
-      <style>{`
-        @keyframes chat-ping {
-          0% { transform: scale(1); opacity: 0.2; }
-          80%, 100% { transform: scale(1.7); opacity: 0; }
-        }
-      `}</style>
-
       {/* Desktop floating button — unchanged behavior, own corner */}
       <div className="floating-cta hidden md:block fixed bottom-6 right-6 z-50 w-14 h-14">
-        {!open && (
-          <>
-            <span className="absolute inset-0 rounded-full bg-[#2563eb] opacity-20 animate-[chat-ping_3.5s_ease-out_infinite]" />
-            <span className="absolute inset-0 rounded-full bg-[#2563eb] opacity-10 animate-[chat-ping_3.5s_ease-out_1s_infinite]" />
-          </>
-        )}
         <button
           ref={desktopTriggerRef}
           onClick={() => setOpen(!open)}
@@ -224,34 +194,21 @@ export default function ChatWidget() {
         </button>
       </div>
 
-      {/* Mobile merged contact launcher — single button at rest (was two
-          separate 56px circles pinned to opposite corners, permanently
-          covering content). Tap expands WhatsApp + Chat as labeled pills;
-          the whole cluster slides out of the way while scrolling down and
-          returns on scroll-up so it stops blocking what people are reading. */}
-      <div
-        className={`floating-cta md:hidden fixed bottom-[84px] right-6 z-50 flex flex-col-reverse items-end gap-3 transition-[transform,opacity] duration-300 ${
-          mobileHidden ? "translate-y-20 opacity-0 pointer-events-none" : "translate-y-0 opacity-100"
-        }`}
-      >
-        <div className="relative w-14 h-14">
-          {!open && !dialOpen && (
-            <>
-              <span className="absolute inset-0 rounded-full bg-[#2563eb] opacity-20 animate-[chat-ping_3.5s_ease-out_infinite]" />
-              <span className="absolute inset-0 rounded-full bg-[#2563eb] opacity-10 animate-[chat-ping_3.5s_ease-out_1s_infinite]" />
-            </>
-          )}
-          <button
-            ref={mobileTriggerRef}
-            onClick={toggleMainButton}
-            aria-label={open ? "Close chat" : dialOpen ? "Close contact options" : "Contact us"}
-            aria-expanded={dialOpen}
-            className="relative w-14 h-14 rounded-full bg-[#2563eb] text-white shadow-[0_4px_24px_rgba(37,99,235,0.35)] flex items-center justify-center hover:scale-105 hover:opacity-90 transition-transform duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-          >
-            <ToggleIcon closed={dialClosedIcon} />
-          </button>
-        </div>
-
+      {/* Secondary contacts share the bottom bar, leaving content unobstructed at rest. */}
+      <StickyMobileCTA>
+        <button
+          ref={mobileTriggerRef}
+          onClick={toggleMainButton}
+          aria-label={open ? (spanish ? "Cerrar chat" : "Close chat") : dialOpen ? (spanish ? "Cerrar opciones" : "Close contact options") : (spanish ? "Más opciones de contacto" : "More contact options")}
+          aria-expanded={dialOpen || open}
+          aria-controls={open ? "claim-chat" : "contact-options"}
+          className="flex min-h-12 w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg text-cra-muted hover:bg-cra-bg"
+        >
+          <span aria-hidden="true" className="text-lg leading-none">{dialClosedIcon ? "×" : "···"}</span>
+          <span className="text-[0.65rem] font-semibold">{spanish ? "Más" : "More"}</span>
+        </button>
+      </StickyMobileCTA>
+      <div id="contact-options" className="floating-cta fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-50 flex flex-col gap-3 md:hidden">
         <AnimatePresence>
           {dialOpen && !open && (
             <>
@@ -308,8 +265,11 @@ export default function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
-            className="fixed bottom-24 right-6 z-50 w-[360px] max-w-[calc(100vw-1.5rem)] flex flex-col rounded-2xl overflow-hidden shadow-[0_8px_48px_rgba(0,0,0,0.14)] border border-[#1a1a2e]/10"
-            style={{ height: "min(540px, calc(100vh - 8rem))" }}
+            id="claim-chat"
+            role="dialog"
+            aria-label="Claim Remedy AI chat"
+            className="floating-cta fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-3 md:bottom-24 md:right-6 z-50 w-[360px] max-w-[calc(100vw-1.5rem)] flex flex-col rounded-2xl overflow-hidden shadow-[0_8px_48px_rgba(0,0,0,0.14)] border border-[#1a1a2e]/10"
+            style={{ height: "min(540px, calc(100dvh - 10rem))" }}
           >
             {/* Header */}
             <div className="bg-[#faf8f5] border-b border-[#1a1a2e]/10 px-4 py-3 flex items-center gap-3">
@@ -323,8 +283,7 @@ export default function ChatWidget() {
                 <p className="text-xs text-[#0d9488] mt-0.5">Free claim guidance · No obligation</p>
               </div>
               <div className="ml-auto flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#0d9488] animate-pulse" />
-                <span className="text-xs text-[#8888a0]">Online</span>
+                <button type="button" aria-label="Close chat panel" onClick={() => { setOpen(false); desktopTriggerRef.current?.focus(); mobileTriggerRef.current?.focus(); }} className="flex h-11 w-11 items-center justify-center rounded-lg text-cra-text">×</button>
               </div>
             </div>
 
