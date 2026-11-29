@@ -1,6 +1,6 @@
 import Image from "next/image";
 import LeadCaptureForm from "@/components/ui/LeadCaptureForm";
-import { googleRating, googleReviewsUrl, totalGoogleReviewCount } from "@/data/reviews";
+import { googleRating, googleReviewsUrl, totalGoogleReviewCount, googleReviewsCheckedAt } from "@/data/reviews";
 
 export default function EsHero() {
   return (
@@ -29,6 +29,7 @@ export default function EsHero() {
               <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs text-cra-sky underline underline-offset-4">
                 {googleRating.toFixed(1)} en Google · {totalGoogleReviewCount} reseñas
               </a>
+              <p className="mt-1 text-xs leading-relaxed text-cra-on-dark-muted"><time dateTime={googleReviewsCheckedAt}>Al 14 de septiembre de 2026 · Ver reseñas actuales</time></p>
             </div>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { safePagePath } from "./leadAttribution";
+
 export interface LeadUserData {
   email?: string;
   phone?: string;
@@ -10,6 +12,59 @@ export interface LeadUserData {
 
 export interface TrackLeadArgs extends LeadUserData {
   eventId: string;
+  saved: boolean;
+  servicePage?: string;
+  locale?: "en" | "es";
+}
+
+const trackedLeads = new Set<string>();
+let googleInitialized = false;
+export const GA4_MEASUREMENT_ID = "G-X5LQHW4BZR";
+const EVENT_NAMES = new Set(["generate_lead", "form_start", "form_error", "contact_intent", "chat_human_requested"]);
+const SAFE_VALUES: Record<string, RegExp> = {
+  form_id: /^claim_review$/,
+  form_step: /^(initial|details)$/,
+  locale: /^(en|es)$/,
+  service_page: /^[a-z-]{1,60}$/,
+  contact_method: /^(phone|whatsapp|email)$/,
+  error_type: /^(validation|network|server|rate_limit|upload)$/,
+  field: /^(phone|email|attachment|form)$/,
+  method: /^website_form$/,
+};
+
+/** Only fixed event names and bounded, non-PII dimensions may reach GA4. */
+export function safeEventParameters(params: Record<string, unknown> = {}): Record<string, string> {
+  const safe: Record<string, string> = {};
+  for (const [key, pattern] of Object.entries(SAFE_VALUES)) {
+    const value = params[key];
+    if (typeof value === "string" && pattern.test(value)) safe[key] = value;
+  }
+  return safe;
+}
+
+function googleTag(...args: unknown[]): void {
+  // Queue early interactions while the external analytics bundle loads lazily.
+  window.dataLayer = window.dataLayer || [];
+  // Google's documented command queue expects an arguments object.
+  // eslint-disable-next-line prefer-rest-params
+  window.gtag = window.gtag || function () { window.dataLayer!.push(arguments); };
+  if (!googleInitialized) {
+    googleInitialized = true;
+    window.gtag("js", new Date());
+    window.gtag("config", GA4_MEASUREMENT_ID, { send_page_view: false, ...safePageContext() });
+    const googleAdsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_ID;
+    if (googleAdsId) window.gtag("config", googleAdsId, { send_page_view: false, ...safePageContext() });
+  }
+  window.gtag(...args);
+}
+
+function safePageContext(): Record<string, string> {
+  let referrer = "";
+  try { referrer = new URL(document.referrer).origin; } catch { /* direct */ }
+  return {
+    page_location: `https://claimremedyadjusters.com${safePagePath(window.location.pathname)}`,
+    page_referrer: referrer,
+  };
 }
 
 function bytesToHex(buf: ArrayBuffer): string {
@@ -42,7 +97,16 @@ export async function trackLead(args: TrackLeadArgs): Promise<string> {
   const { eventId, email, phone, firstName, lastName, city, state, zip } = args;
 
   try {
-    if (typeof window === "undefined") return eventId;
+    if (typeof window === "undefined" || !args.saved || trackedLeads.has(eventId)) return eventId;
+    if (!/^[0-9a-f-]{36}$/i.test(eventId)) return eventId;
+    // The first saved submission is the conversion. Optional details and retries
+    // must not manufacture extra leads, including across client navigations.
+    try {
+      if (sessionStorage.getItem(`cra_lead_tracked:${eventId}`)) return eventId;
+      sessionStorage.setItem(`cra_lead_tracked:${eventId}`, "1");
+    } catch { /* In-memory dedup still works when storage is unavailable. */ }
+    trackedLeads.add(eventId);
+    trackEvent("generate_lead", { method: "website_form", form_id: "claim_review", service_page: args.servicePage, locale: args.locale });
 
     const googleAdsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_ID;
     const googleAdsLabel = process.env.NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL;
@@ -56,10 +120,11 @@ export async function trackLead(args: TrackLeadArgs): Promise<string> {
       );
     }
 
-    if (window.gtag && googleAdsId && googleAdsLabel) {
-      window.gtag("event", "conversion", {
+    if (googleAdsId && googleAdsLabel) {
+      googleTag("event", "conversion", {
         send_to: `${googleAdsId}/${googleAdsLabel}`,
         transaction_id: eventId,
+        ...safePageContext(),
       });
     }
 
@@ -94,14 +159,13 @@ export async function trackLead(args: TrackLeadArgs): Promise<string> {
   return eventId;
 }
 
-export function trackPageView(url?: string): void {
+export function trackPageView(url?: string, includeAdPixels = true): void {
   try {
     if (typeof window === "undefined") return;
-    if (window.fbq) window.fbq("track", "PageView");
-    if (window.gtag) {
-      window.gtag("event", "page_view", url ? { page_path: url } : {});
-    }
-    if (window.ttq) window.ttq.page();
+    if (includeAdPixels && window.fbq) window.fbq("track", "PageView");
+    const path = safePagePath(url ?? window.location.pathname);
+    googleTag("event", "page_view", { ...safePageContext(), page_location: `https://claimremedyadjusters.com${path}`, page_path: path });
+    if (includeAdPixels && window.ttq) window.ttq.page();
   } catch {
     // swallow
   }
@@ -113,7 +177,8 @@ export function trackEvent(
 ): void {
   try {
     if (typeof window === "undefined") return;
-    if (window.gtag) window.gtag("event", name, params ?? {});
+    if (!EVENT_NAMES.has(name)) return;
+    googleTag("event", name, { ...safeEventParameters(params), ...safePageContext() });
   } catch {
     // swallow
   }

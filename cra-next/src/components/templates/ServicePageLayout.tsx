@@ -1,306 +1,82 @@
-"use client";
-
-import { useState } from "react";
-import { m } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { fadeInUp, slideInLeft, slideInRight } from "@/lib/animations";
-import AnimatedCounter from "@/components/ui/AnimatedCounter";
-import StarRating from "@/components/ui/StarRating";
-import SectionHeading from "@/components/ui/SectionHeading";
 import LeadCaptureForm from "@/components/ui/LeadCaptureForm";
-import CaseResultModal, { type ModalResult } from "@/components/ui/CaseResultModal";
+import ClientStoryCard from "@/components/ui/ClientStoryCard";
 import ServicePageSchema from "@/components/seo/ServicePageSchema";
+import { getStoryForClaimType } from "@/data/client-stories";
+import { services } from "@/data/services";
+import { serviceDetails } from "@/data/service-details";
 
-interface ServicePageProps {
-  title: string;
-  subtitle: string;
-  heroImage?: string;
-  description: string[];
-  handles: string[];
-  caseResult: {
-    type: string;
-    initial: number;
-    initialLabel?: string;
-    recovered: number;
-    review: {
-      text: string;
-      author: string;
-      timeAgo: string;
-      googleReviewUrl: string;
-    };
-  };
-  ctaText?: string;
-  serviceSlug: string;
-}
+export default function ServicePageLayout({ serviceSlug }: { serviceSlug: string }) {
+  const detail = serviceDetails[serviceSlug];
+  const service = services.find(item => item.href === `/services/${serviceSlug}`);
+  const story = getStoryForClaimType(detail.storyType ?? "communication");
+  const button = "inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cra-blue";
 
-export default function ServicePageLayout({
-  title,
-  subtitle,
-  heroImage,
-  description,
-  handles,
-  caseResult,
-  ctaText = "Get My Free Claim Review",
-  serviceSlug,
-}: ServicePageProps) {
-  const [modalResult, setModalResult] = useState<ModalResult | null>(null);
-  const waLink = `https://wa.me/13057331670?text=Hi%20Claim%20Remedy%2C%20I%27d%20like%20to%20discuss%20a%20${encodeURIComponent(title)}%20claim.`;
-  const cardLayoutId = `service-case-result-${serviceSlug}`;
-
-  return (
-    <div className="pt-24 bg-[#faf8f5]">
-      <ServicePageSchema title={title} slug={serviceSlug} description={subtitle} />
-
-      {/* ─── Section 1: Hero Banner ─── */}
-      <section className="relative overflow-hidden bg-[#faf8f5] py-14 lg:py-28">
-        {heroImage && (
-          <div className="absolute inset-0">
-            <Image
-              src={heroImage}
-              alt={title}
-              fill
-              sizes="100vw"
-              className="object-cover opacity-[0.08]"
-              priority
-              fetchPriority="high"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#faf8f5]/60 via-[#faf8f5]/80 to-[#faf8f5]" />
+  return <div className="bg-cra-bg pt-24">
+    <ServicePageSchema title={detail.title} slug={serviceSlug} description={detail.subtitle} />
+    <section className="border-b border-cra-border py-12 lg:py-20">
+      <div className="mx-auto max-w-7xl px-6">
+        <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap gap-2 text-xs text-cra-muted">
+          <Link href="/" className="underline underline-offset-4">Home</Link><span>/</span>
+          <Link href="/services" className="underline underline-offset-4">Services</Link><span>/</span><span>{detail.title}</span>
+        </nav>
+        <div className="max-w-3xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-cra-blue-text">Florida public adjusters · English & Spanish</p>
+          <h1 className="mt-4 font-serif text-4xl leading-tight tracking-tight text-cra-text md:text-6xl">{detail.title}</h1>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-cra-muted">{detail.subtitle}</p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <a href="#lead-form" className={`${button} bg-cra-blue text-white hover:bg-blue-700`}>Get My Free Claim Review</a>
+            <a href="tel:+13057331670" className={`${button} border border-cra-border bg-cra-card text-cra-text hover:bg-cra-bg-secondary`}>Call (305) 733-1670</a>
           </div>
-        )}
-        <div className="relative max-w-7xl mx-auto px-6">
-          <nav
-            className="flex items-center gap-2 text-xs text-[#8888a0] mb-8"
-            aria-label="Breadcrumb"
-          >
-            <Link href="/" className="hover:text-[#1a1a2e] transition-colors">
-              Home
-            </Link>
-            <span>/</span>
-            <Link href="/services" className="hover:text-[#1a1a2e] transition-colors">
-              Services
-            </Link>
-            <span>/</span>
-            <span className="text-[#5a5a72]">{title}</span>
-          </nav>
-
-          <div>
-            <h1 className="font-bebas font-extrabold text-5xl md:text-6xl lg:text-7xl text-[#1a1a2e] leading-none tracking-tight mb-4">
-              {title}
-            </h1>
-            <p className="text-lg text-[#5a5a72] max-w-xl">{subtitle}</p>
-          </div>
+          <p className="mt-4 text-xs leading-relaxed text-cra-muted">Start with a conversation. We explain the scope and fees before you decide to engage us.</p>
         </div>
-      </section>
-
-      {/* ─── Section 2: Service Description ─── */}
-      <section className="bg-[#faf8f5] py-14 lg:py-28 border-t border-[#1a1a2e]/8">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 items-start">
-            <m.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-80px" }}
-              variants={slideInLeft}
-            >
-              {description.map((para, i) => (
-                <p
-                  key={i}
-                  className="text-base text-[#5a5a72] leading-relaxed mb-5 last:mb-8"
-                >
-                  {para}
-                </p>
-              ))}
-
-              <h2 className="font-bebas font-bold text-2xl text-[#1a1a2e] mb-4">
-                What We Handle
-              </h2>
-              <ul className="flex flex-col gap-2.5">
-                {handles.map((item, i) => (
-                  <li key={i} className="flex items-start gap-3 text-sm text-[#5a5a72]">
-                    <svg
-                      className="w-4 h-4 text-[#2563eb] shrink-0 mt-0.5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </m.div>
-
-            <m.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-80px" }}
-              variants={slideInRight}
-              className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#1a1a2e]/8 shadow-md"
-            >
-              {heroImage ? (
-                <Image
-                  src={heroImage}
-                  alt={title}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                />
-              ) : (
-                <div className="w-full h-full bg-[#f0ede8] flex items-center justify-center">
-                  <span className="font-bebas font-bold text-3xl text-[#2563eb]/40">
-                    {title}
-                  </span>
-                </div>
-              )}
-            </m.div>
-          </div>
+      </div>
+    </section>
+    <section className="py-14 lg:py-20">
+      <div className="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h2 className="font-serif text-3xl text-cra-text">How we can help</h2>
+          {detail.description.map(paragraph => <p key={paragraph} className="mt-5 text-base leading-relaxed text-cra-muted">{paragraph}</p>)}
+          <h3 className="mt-8 text-xl font-semibold text-cra-text">What we review</h3>
+          <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-relaxed text-cra-muted">{detail.handles.map(item => <li key={item}>{item}</li>)}</ul>
         </div>
-      </section>
-
-      {/* ─── Section 3: Case Result Card ─── */}
-      <section className="bg-[#f0ede8] py-14 lg:py-28 border-t border-[#1a1a2e]/8">
-        <div className="max-w-2xl mx-auto px-6">
-          <m.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={fadeInUp}
-            className="text-center mb-10"
-          >
-            <SectionHeading
-              label="Proven result"
-              heading="Real recovery.<br/>Real review."
-              className="text-center"
-            />
-          </m.div>
-
-          <m.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
-            variants={fadeInUp}
-          >
-            <m.button
-              layoutId={cardLayoutId}
-              onClick={() =>
-                setModalResult({
-                  layoutId: cardLayoutId,
-                  type: caseResult.type,
-                  initial: caseResult.initial,
-                  initialLabel: caseResult.initialLabel,
-                  recovered: caseResult.recovered,
-                  review: {
-                    text: caseResult.review.text,
-                    author: caseResult.review.author,
-                    timeAgo: caseResult.review.timeAgo,
-                    googleReviewUrl: caseResult.review.googleReviewUrl,
-                  },
-                })
-              }
-              className="text-left w-full bg-[#ffffff] border border-[#1a1a2e]/8 rounded-2xl p-8 cursor-pointer hover:scale-[1.02] hover:shadow-[0_8px_40px_rgba(37,99,235,0.12)] hover:border-[#2563eb]/20 transition-[box-shadow,border-color] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
-              aria-label={`${caseResult.type} case result — press to see details`}
-            >
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#2563eb] mb-4">
-                {caseResult.type}
-              </p>
-              <div className="flex items-baseline gap-3 mb-4">
-                <span className="text-lg text-[#8888a0] line-through">
-                  {caseResult.initialLabel ??
-                    (caseResult.initial ? `$${caseResult.initial.toLocaleString()}` : "")}
-                </span>
-                <span className="text-[#2563eb] text-xl">&rarr;</span>
-                <AnimatedCounter
-                  value={caseResult.recovered}
-                  className="font-bebas font-bold text-4xl text-[#1a1a2e] tracking-tight"
-                />
-              </div>
-              <div className="h-px bg-[#2563eb]/20 mb-5" />
-              <blockquote className="text-base text-[#5a5a72] italic leading-relaxed mb-5">
-                &ldquo;{caseResult.review.text}&rdquo;
-              </blockquote>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-[#1a1a2e]">
-                  {caseResult.review.author}
-                </span>
-                <StarRating className="text-sm" />
-              </div>
-              <p className="text-[length:calc(0.7rem*var(--cra-type-scale))] text-[#8888a0] mt-1">
-                Google Review &middot; {caseResult.review.timeAgo}
-              </p>
-            </m.button>
-          </m.div>
-
-          <p className="mt-8 text-center text-xs text-[#8888a0] leading-relaxed">
-            Recovery shown is an illustrative outcome from an individual client
-            case. Individual results vary by policy, coverage, and the facts of
-            each claim. Past results do not guarantee future outcomes.
-          </p>
-
-          <CaseResultModal result={modalResult} onClose={() => setModalResult(null)} />
+        <div>
+          {service && <figure>
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-cra-border"><Image src={service.image} alt={service.alt} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" /></div>
+            <figcaption className="mt-3 text-xs leading-relaxed text-cra-muted">{service.image.startsWith("/images/projects/") ? "Photo provided by Claim Remedy Adjusters. Shown for damage documentation; not linked to a particular client review." : "Illustrative image. Not a photograph of a client’s claim."}</figcaption>
+          </figure>}
+          <aside className="mt-6 rounded-2xl border border-cra-border bg-cra-card p-6">
+            <h2 className="text-lg font-semibold text-cra-text">What to have ready</h2>
+            <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-relaxed text-cra-muted">{detail.documents.map(item => <li key={item}>{item}</li>)}</ul>
+            <p className="mt-5 text-xs leading-relaxed text-cra-muted">Missing a document? You can still contact us to discuss the next step.</p>
+          </aside>
         </div>
-      </section>
-
-      {/* ─── Section 4: Lead Capture Form ─── */}
-      <section className="bg-[#faf8f5] py-14 lg:py-28 border-t border-[#1a1a2e]/8">
-        <div className="max-w-xl mx-auto px-6">
-          <m.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={fadeInUp}
-            className="text-center mb-10"
-          >
-            <h2 className="font-bebas font-extrabold text-4xl md:text-5xl text-[#1a1a2e] leading-none tracking-tight mb-3">
-              Ready to Fight for Your Claim?
-            </h2>
-            <p className="text-base text-[#5a5a72]">
-              Fill out the form below and our team will call you within the hour.
-            </p>
-          </m.div>
-          <LeadCaptureForm servicePage={serviceSlug} ctaText={ctaText} />
-        </div>
-      </section>
-
-      {/* ─── Section 5: CTA Banner ─── */}
-      <section className="bg-[#faf8f5] py-16 lg:py-20 border-t border-[#1a1a2e]/8">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <m.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
-            variants={fadeInUp}
-          >
-            <h2 className="font-bebas font-extrabold text-3xl md:text-4xl text-[#1a1a2e] leading-none tracking-tight mb-6">
-              Have Questions? Talk to Us Directly
-            </h2>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <a
-                href={waLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 bg-[#25d366] text-cra-bg font-semibold px-7 py-3.5 rounded-full hover:opacity-90 hover:shadow-[0_0_24px_rgba(37,211,102,0.3)] transition-[opacity,box-shadow] duration-300"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                </svg>
-                WhatsApp Us
-              </a>
-              <a
-                href="tel:+13057331670"
-                className="inline-flex items-center gap-3 bg-[#f0ede8] border border-[#1a1a2e]/12 text-[#1a1a2e] font-semibold px-7 py-3.5 rounded-full hover:border-[#2563eb]/30 hover:shadow-[0_0_24px_rgba(37,99,235,0.08)] transition-[border-color,box-shadow] duration-300"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
-                </svg>
-                Call (305) 733-1670
-              </a>
-            </div>
-          </m.div>
-        </div>
-      </section>
-    </div>
-  );
+      </div>
+      <div className="mx-auto mt-10 max-w-7xl px-6">
+        <aside className="rounded-2xl border border-cra-border bg-cra-bg-secondary p-6 text-sm leading-relaxed text-cra-muted">
+          <h2 className="mb-2 font-semibold text-cra-text">What your policy review covers</h2>
+          <p>{detail.coverageNote}</p>
+          <a href="https://myfloridacfo.com/division/consumers/storm/public-adjusters" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center font-semibold text-cra-blue-text underline underline-offset-4">Florida DFS: Understanding public adjusters ↗</a>
+          {["water-damage", "storm-hurricane"].includes(serviceSlug) && <a href="https://www.floodsmart.gov/get-insured/eligibility" target="_blank" rel="noopener noreferrer" className="ml-0 inline-flex min-h-11 items-center font-semibold text-cra-blue-text underline underline-offset-4 sm:ml-6">NFIP: Understanding flood coverage ↗</a>}
+        </aside>
+      </div>
+    </section>
+    <section className="bg-cra-bg-secondary py-14 lg:py-20">
+      <div className="mx-auto max-w-3xl px-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-cra-blue-text">A client’s experience</p>
+        <h2 className="mt-3 mb-6 font-serif text-3xl text-cra-text">What working with our team can look like.</h2>
+        <ClientStoryCard story={story} />
+        <p className="mt-5 text-xs leading-relaxed text-cra-muted">Based on the linked client review. This is not a prediction of your claim’s outcome.</p>
+      </div>
+    </section>
+    <section id="lead-form" className="scroll-mt-28 py-14 lg:py-20">
+      <div className="mx-auto max-w-xl px-6">
+        <h2 className="font-serif text-3xl text-cra-text">Get a clear next step.</h2>
+        <p className="mt-4 mb-7 text-base leading-relaxed text-cra-muted">Leave your number for a callback during business hours: Monday–Friday, 8 a.m.–6 p.m. Eastern.</p>
+        <LeadCaptureForm servicePage={serviceSlug} ctaText="Get My Free Claim Review" />
+        <p className="mt-6 text-sm text-cra-muted">Prefer to message a person? <a href="https://wa.me/13057331670" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-cra-blue-text underline underline-offset-4">Contact our team on WhatsApp ↗</a></p>
+      </div>
+    </section>
+  </div>;
 }

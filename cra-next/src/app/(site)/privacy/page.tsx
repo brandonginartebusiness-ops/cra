@@ -1,14 +1,15 @@
+import { getLanguageAlternates } from "@/i18n/routes";
 import type { Metadata } from "next";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "Privacy Policy for Claim Remedy Adjusters LLC.",
-  alternates: { canonical: "https://claimremedyadjusters.com/privacy" },
+  alternates: { canonical: "https://claimremedyadjusters.com/privacy", languages: getLanguageAlternates("/privacy") },
 };
 
 export default function PrivacyPage() {
-  const updated = "April 28, 2026";
+  const updated = "November 28, 2026";
 
   return (
     <div className="bg-[#faf8f5] min-h-screen pt-32 pb-24">
@@ -57,6 +58,7 @@ export default function PrivacyPage() {
               <li>IP address and browser type</li>
               <li>Pages visited and time spent on the site</li>
               <li>Referring URL</li>
+              <li>Limited campaign labels, landing-page path, and referring website hostname, as described below</li>
             </ul>
           </section>
 
@@ -96,9 +98,20 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-bebas text-2xl text-[#1a1a2e] mb-3">6. Cookies and Tracking Technologies</h2>
             <p>
-              We use session storage (not cookies) to manage the site loading experience. We may use
+              We use browser session storage to manage the site loading experience. We may use
               third-party analytics tools (such as Google Analytics) that place cookies to help us
               understand site traffic. You can disable cookies in your browser settings.
+            </p>
+            <p className="mt-3">
+              To understand where inquiries come from, we keep limited campaign labels (such as
+              source, medium, and campaign), the landing-page path, and the referring website
+              hostname in your browser. The first recorded visit is retained in local storage for
+              up to 90 days; a session record in session storage uses a 30-minute attribution window.
+              These source details are included with an inquiry you submit so our team can measure
+              which channels generate inquiries. This attribution record does not include advertising
+              click IDs, URL query strings or fragments, referring-page paths, or contact details
+              such as your email address or phone number. You can remove these browser records by
+              clearing this site&apos;s stored data in your browser settings.
             </p>
             <p className="mt-3">
               We also use advertising and conversion-measurement tools, including the Meta (Facebook)
@@ -134,8 +147,9 @@ export default function PrivacyPage() {
             <ul className="list-disc list-inside mt-3 flex flex-col gap-1.5">
               <li>Service providers who assist in operating our website (e.g., Supabase for data storage, Vercel for hosting)</li>
               <li>Law enforcement or regulators when required by law</li>
-              <li>No one else — we do not sell or rent your data</li>
+              <li>Analytics and advertising measurement providers described in Section 6</li>
             </ul>
+            <p className="mt-3">We do not sell or rent your data.</p>
           </section>
 
           <section>

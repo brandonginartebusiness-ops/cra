@@ -69,7 +69,7 @@ interface Props {
 export default function CityPageLayout({ city }: Props) {
   const caseResult =
     caseResults.find((r) =>
-      city.featuredCaseType ? r.type === city.featuredCaseType : r.type === "Hurricane Claim"
+      city.featuredCaseType ? r.type.toLowerCase() === city.featuredCaseType.toLowerCase() : r.type.toLowerCase() === "roof claim"
     ) ?? caseResults[0];
 
   const waLink = `https://wa.me/13057331670?text=Hi%20Claim%20Remedy%2C%20I%27d%20like%20to%20discuss%20a%20claim%20in%20${encodeURIComponent(city.city)}%2C%20Florida.`;
@@ -82,7 +82,7 @@ export default function CityPageLayout({ city }: Props) {
       <section className="bg-[#faf8f5] py-14 lg:py-28">
         <div className="max-w-7xl mx-auto px-6">
           <nav
-            className="flex items-center gap-2 text-xs text-[#8888a0] mb-8"
+            className="flex flex-wrap items-center gap-2 text-xs text-[#8888a0] mb-8"
             aria-label="Breadcrumb"
           >
             <Link href="/" className="hover:text-[#1a1a2e] transition-colors">Home</Link>
@@ -96,7 +96,7 @@ export default function CityPageLayout({ city }: Props) {
             <span className="inline-block text-xs font-semibold uppercase tracking-widest text-cra-blue mb-4">
               {city.county} · {city.region}
             </span>
-            <h1 className="font-bebas font-extrabold text-5xl md:text-6xl lg:text-7xl text-[#1a1a2e] leading-none tracking-tight mb-5">
+            <h1 className="font-bebas font-extrabold text-4xl md:text-5xl lg:text-6xl text-[#1a1a2e] leading-none tracking-tight mb-5">
               {`Public Adjuster in ${city.city}, Florida`}
             </h1>
             <p className="text-lg text-[#5a5a72] leading-relaxed mb-8 max-w-xl">
@@ -143,40 +143,17 @@ export default function CityPageLayout({ city }: Props) {
             <div>
               <div className="bg-[#ffffff] border border-[#1a1a2e]/8 rounded-2xl p-8 h-fit">
                 <h2 className="font-bebas font-bold text-2xl text-[#1a1a2e] mb-6 tracking-tight">
-                  {city.city} Property Facts
+                  Prepare for your claim review
                 </h2>
-                <dl className="flex flex-col gap-5">
-                  {city.localFacts.population && (
-                    <div>
-                      <dt className="text-xs font-semibold uppercase tracking-widest text-[#5a5a72] mb-1">Population</dt>
-                      <dd className="text-sm text-[#1a1a2e]">{city.localFacts.population}</dd>
-                    </div>
-                  )}
-                  {city.localFacts.commonPropertyTypes && (
-                    <div>
-                      <dt className="text-xs font-semibold uppercase tracking-widest text-[#5a5a72] mb-1">Common Property Types</dt>
-                      <dd className="text-sm text-[#3a3a52] leading-relaxed">{city.localFacts.commonPropertyTypes}</dd>
-                    </div>
-                  )}
-                  {city.localFacts.stormHistory && (
-                    <div>
-                      <dt className="text-xs font-semibold uppercase tracking-widest text-[#5a5a72] mb-1">Storm History</dt>
-                      <dd className="text-sm text-[#3a3a52] leading-relaxed">{city.localFacts.stormHistory}</dd>
-                    </div>
-                  )}
-                  {city.localFacts.floodZone && (
-                    <div>
-                      <dt className="text-xs font-semibold uppercase tracking-widest text-[#5a5a72] mb-1">Flood Zone</dt>
-                      <dd className="text-sm text-[#3a3a52] leading-relaxed">{city.localFacts.floodZone}</dd>
-                    </div>
-                  )}
-                  {city.localFacts.uniqueRisks && (
-                    <div>
-                      <dt className="text-xs font-semibold uppercase tracking-widest text-[#5a5a72] mb-1">Unique Risks</dt>
-                      <dd className="text-sm text-[#3a3a52] leading-relaxed">{city.localFacts.uniqueRisks}</dd>
-                    </div>
-                  )}
-                </dl>
+                <ul className="list-disc space-y-4 pl-5 text-sm leading-relaxed text-cra-muted">
+                  <li>Your insurance policy, including endorsements.</li>
+                  <li>Photos, inspection records and temporary repair receipts.</li>
+                  <li>The insurer’s estimate, payment or denial letter.</li>
+                  <li>A timeline of the damage and steps already taken.</li>
+                </ul>
+                <p className="mt-5 text-sm leading-relaxed text-cra-muted">Serving {city.city} from our Miami Lakes office. Contact us to confirm inspection availability. Assistance is available in English and Spanish.</p>
+                <a href="https://msc.fema.gov/portal/search" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-cra-blue-text underline underline-offset-4">Look up your address on FEMA’s flood map ↗</a>
+                <p className="mt-2 text-xs leading-relaxed text-cra-muted">Flood maps are address-specific. A mapped zone does not establish coverage for a loss; review the relevant policy.</p>
               </div>
             </div>
           </div>
@@ -217,27 +194,21 @@ export default function CityPageLayout({ city }: Props) {
         <div className="max-w-2xl mx-auto px-6">
           <div className="text-center mb-10">
             <SectionHeading
-              label="Proven result"
-              heading="Real recovery.<br/>Real review."
+              label="A client’s experience"
+              heading="Support through the<br/>claims process."
               className="text-center"
             />
           </div>
 
           <CityCaseResultCard
             citySlug={city.slug}
-            caseResult={{
-              type: caseResult.type,
-              initial: caseResult.initial,
-              initialLabel: caseResult.initialLabel,
-              recovered: caseResult.recovered,
-              review: caseResult.review,
-            }}
+            caseResult={caseResult}
           />
 
           <p className="mt-8 text-center text-xs text-[#8888a0] leading-relaxed">
-            Recovery shown is an illustrative outcome from an individual client
-            case. Individual results vary by policy, coverage, and the facts of
-            each claim. Past results do not guarantee future outcomes.
+            This story summarizes a client review. The review does not establish
+            a claim location in {city.city} or predict your outcome.
+            Coverage and results depend on your policy and loss.
           </p>
         </div>
       </section>
@@ -250,7 +221,7 @@ export default function CityPageLayout({ city }: Props) {
               Free Claim Review in {city.city}
             </h2>
             <p className="text-base text-[#3a3a52]">
-              Our team will call you within the hour. No recovery, no fee.
+              Request a callback during business hours: Monday–Friday, 8 a.m.–6 p.m. Eastern.
             </p>
           </div>
           <LeadCaptureForm servicePage={city.slug} ctaText="Get My Free Claim Review" />
@@ -299,7 +270,7 @@ export default function CityPageLayout({ city }: Props) {
               href={waLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 bg-[#25d366] text-cra-bg font-semibold px-7 py-3.5 rounded-full hover:opacity-90 hover:shadow-[0_0_24px_rgba(37,211,102,0.3)] transition-[opacity,box-shadow] duration-300"
+              className="inline-flex items-center gap-3 bg-[#25d366] text-cra-navy font-semibold px-7 py-3.5 rounded-full hover:opacity-90 hover:shadow-[0_0_24px_rgba(37,211,102,0.3)] transition-[opacity,box-shadow] duration-300"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />

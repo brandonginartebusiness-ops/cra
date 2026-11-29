@@ -20,21 +20,6 @@ const HELP_TYPE_LABELS: Record<string, string> = {
   other: "Other",
 };
 
-function normalizePhoneE164(raw: string): string {
-  const digits = raw.replace(/\D/g, "");
-  if (!digits) return "";
-  if (digits.length === 10) return `+1${digits}`;
-  if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
-  return `+${digits}`;
-}
-
-function firstName(full: string): string {
-  const trimmed = full.trim();
-  if (!trimmed) return "there";
-  const idx = trimmed.indexOf(" ");
-  return idx === -1 ? trimmed : trimmed.slice(0, idx);
-}
-
 async function twilioSend(
   accountSid: string,
   authToken: string,
@@ -79,22 +64,12 @@ export async function sendLeadSms(lead: LeadSmsInput): Promise<void> {
     return;
   }
 
-  const leadPhoneE164 = normalizePhoneE164(lead.phone);
-  const leadFirst = firstName(lead.full_name);
   const helpLabel = HELP_TYPE_LABELS[lead.help_type] ?? lead.help_type;
 
   const tasks: Array<Promise<void>> = [];
 
-  if (leadPhoneE164) {
-    const leadMessage = `Hi ${leadFirst}, this is Claim Remedy Adjusters. We got your claim info and Brandon will call you within the hour. Reply STOP to opt out. Msg & data rates may apply.`;
-    tasks.push(
-      twilioSend(accountSid, authToken, fromNumber, leadPhoneE164, leadMessage, "lead").catch(
-        (err) => {
-          console.error("[twilio:lead] unexpected error", err instanceof Error ? err.message : "unknown");
-        }
-      )
-    );
-  }
+  // Internal staff alert only. Website visitors receive no automatic SMS.
+  // Any future customer messaging needs explicit opt-in and a verified opt-out flow.
 
   if (notificationNumber) {
     const notifyBody = [

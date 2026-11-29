@@ -36,7 +36,7 @@ export const services: Service[] = [
     images: ["/images/projects/exterior-debris.jpeg"],
     alt: "Collapsed metal panels and damaged fencing at a residential property",
     href: "/services/storm-hurricane",
-    ctaLabel: "See a hurricane recovery",
+    ctaLabel: "Review storm claim support",
   },
   {
     title: "Water Damage",
@@ -45,11 +45,11 @@ export const services: Service[] = [
     images: [u(IMG.water), u(IMG.roof), u(IMG.docs)],
     alt: "Interior water damage with standing water and peeling walls",
     href: "/services/water-damage",
-    ctaLabel: "Read a water damage walkthrough",
+    ctaLabel: "Understand water damage claims",
   },
   {
     title: "Fire & Smoke",
-    description: "Structural fire damage, smoke residue, and content loss. We fight for full replacement value, not depreciated guesses.",
+    description: "Structural fire damage, smoke residue, and content loss. We help organize the repair scope and loss records.",
     image: "/images/projects/fire-damage-exterior.jpeg",
     images: ["/images/projects/fire-damage-exterior.jpeg"],
     alt: "Exterior fire damage with charred framing and debris",
@@ -58,12 +58,12 @@ export const services: Service[] = [
   },
   {
     title: "Roof Claims",
-    description: "Age-related wear vs. storm impact: we bring the engineering reports to prove your damage is covered.",
+    description: "Age-related wear vs. storm impact: we review the inspection records and policy with you.",
     image: "/images/projects/shingle-roof-damage.jpeg",
     images: ["/images/projects/shingle-roof-damage.jpeg"],
     alt: "Shingle roof with missing shingles and exposed underlayment",
     href: "/services/roof-claims",
-    ctaLabel: "How we prove a roof claim",
+    ctaLabel: "Review roof claim options",
   },
   {
     title: "Appraisal Services",
@@ -76,7 +76,7 @@ export const services: Service[] = [
   },
   {
     title: "Mold Damage",
-    description: "Hidden moisture often leads to mold that insurers try to exclude. We tie the mold back to a covered water event so it isn't denied as maintenance.",
+    description: "Hidden moisture often leads to mold that insurers try to exclude. We review the reported moisture source, damage records and policy terms.",
     image: u(IMG.water),
     images: [u(IMG.water), u(IMG.docs), u(IMG.roof)],
     alt: "Interior wall with moisture and mold damage",

@@ -7,12 +7,12 @@ export const faqs = [
   {
     question: 'How does "no recovery, no fee" work?',
     answer:
-      "You pay absolutely nothing upfront. Our fee is a percentage of the settlement we recover for you. If we do not recover anything, you owe us nothing. That means our interests stay fully aligned with yours: we only win when you win.",
+      "Claim representation is offered on a contingency basis: no recovery, no fee. Your written agreement sets out the applicable fee and scope before you engage us. Appraisal engagements have separate terms, explained in writing.",
   },
   {
     question: "Can I hire a public adjuster after I\u2019ve already filed a claim?",
     answer:
-      "Yes. Many homeowners come to us after their claim was underpaid or denied. We can reopen your claim, bring in additional documentation and evidence, and renegotiate with your insurer for a fair settlement.",
+      "Yes. Many homeowners come to us after their claim was underpaid or denied. We can review the policy, insurer response and available documentation to discuss possible next steps. A claim cannot always be reopened, and a review does not guarantee a different outcome.",
   },
   {
     question: "What types of damage do you handle?",
@@ -22,7 +22,7 @@ export const faqs = [
   {
     question: "How long does the claims process take?",
     answer:
-      "Every claim is different, but most claims settle within 30\u201390 days once we have filed all documentation. Complex or disputed claims may take longer, but we keep you informed at every step and push for the fastest possible resolution.",
+      "Timing depends on the policy, inspections, documentation and any disagreement with the insurer. We explain the next steps and keep you informed as the claim progresses; we cannot promise a settlement date.",
   },
   {
     question: "My pipes are cast iron or polybutylene \u2014 will my claim be covered?",

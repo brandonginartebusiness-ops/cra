@@ -5,6 +5,8 @@ import { m, AnimatePresence } from "framer-motion";
 import StickyMobileCTA from "@/components/layout/StickyMobileCTA";
 import { usePathname } from "next/navigation";
 import { WA_LINK, WA_LINK_ES, WhatsAppIcon } from "@/components/layout/WhatsAppFAB";
+import { isHumanOrStopRequest } from "@/lib/chatControl";
+import { trackEvent } from "@/lib/tracking";
 
 interface Message {
   role: "user" | "assistant";
@@ -64,26 +66,25 @@ export default function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  const requestRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const desktopTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
 
-  // Opening greeting
+  // Opt-out is local to this browser session. It does not send a message or
+  // pretend that a staff member has joined this automated chat.
   useEffect(() => {
-    if (open && messages.length === 0) {
-      setTimeout(() => {
-        setMessages([
-          {
-            role: "assistant",
-            content: spanish
-              ? "¿Daños en su propiedad? Puedo orientarle si recibió una oferta baja, le negaron el reclamo o no sabe por dónde empezar. ¿Qué ocurrió?"
-              : "Home damaged? I can help — whether you were lowballed, denied, or just don't know where to start. What's going on?",
-          },
-        ]);
-      }, 300);
-    }
-  }, [open, messages.length, spanish]);
+    try {
+      if (sessionStorage.getItem("cra_chat_paused") === "1") {
+        pausedRef.current = true;
+        setPaused(true);
+      }
+    } catch { /* Local state still honors Stop when storage is denied. */ }
+    return () => requestRef.current?.abort();
+  }, []);
 
   // Scroll to bottom on new message
   useEffect(() => {
@@ -92,7 +93,9 @@ export default function ChatWidget() {
 
   // Focus input when opened
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 350);
+    if (!open) return;
+    const timer = setTimeout(() => inputRef.current?.focus(), 350);
+    return () => clearTimeout(timer);
   }, [open]);
 
   // Escape closes the panel and returns focus to whichever trigger button
@@ -111,26 +114,48 @@ export default function ChatWidget() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [open, dialOpen]);
 
+  function pauseChat(text?: string) {
+    if (pausedRef.current) return;
+    pausedRef.current = true;
+    requestRef.current?.abort();
+    requestRef.current = null;
+    setLoading(false);
+    setPaused(true);
+    setInput("");
+    if (text) setMessages((current) => [...current, { role: "user", content: text }]);
+    try { sessionStorage.setItem("cra_chat_paused", "1"); } catch { /* Local fallback. */ }
+    trackEvent("chat_human_requested", { locale: spanish ? "es" : "en" });
+  }
+
   async function handleSend() {
     const text = input.trim();
-    if (!text || loading) return;
+    if (!text || pausedRef.current) return;
+    if (isHumanOrStopRequest(text)) {
+      pauseChat(text);
+      return;
+    }
+    if (loading || requestRef.current) return;
 
     const userMsg: Message = { role: "user", content: text };
     const newMessages = [...messages, userMsg];
     setMessages(newMessages);
     setInput("");
     setLoading(true);
+    const controller = new AbortController();
+    requestRef.current = controller;
 
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           message: text,
           history: messages,
         }),
       });
       const data = await res.json();
+      if (controller.signal.aborted || pausedRef.current) return;
       setMessages([
         ...newMessages,
         {
@@ -139,6 +164,7 @@ export default function ChatWidget() {
         },
       ]);
     } catch {
+      if (controller.signal.aborted || pausedRef.current) return;
       setMessages([
         ...newMessages,
         {
@@ -147,7 +173,10 @@ export default function ChatWidget() {
         },
       ]);
     } finally {
-      setLoading(false);
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setLoading(false);
+      }
     }
   }
 
@@ -288,8 +317,18 @@ export default function ChatWidget() {
               </div>
             </div>
 
+            <div className="border-b border-cra-text/10 bg-cra-card px-4 py-3 text-xs text-cra-muted">
+              <p>{spanish ? "¿Prefiere hablar con una persona? Llame o escriba por WhatsApp." : "Prefer a real person? Call or message us on WhatsApp."}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-3 font-semibold">
+                <a className="text-cra-blue underline underline-offset-2" href="tel:+13057331670">(305) 733-1670</a>
+                <a className="text-cra-teal underline underline-offset-2" href={spanish ? WA_LINK_ES : WA_LINK} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                {!paused && <button type="button" onClick={() => pauseChat()} className="text-cra-muted underline underline-offset-2">{spanish ? "Detener IA" : "Stop AI"}</button>}
+              </div>
+            </div>
+
             {/* Messages */}
             <div role="log" aria-label={spanish ? "Mensajes del chat" : "Chat messages"} className="flex-1 overflow-y-auto bg-[#faf8f5] px-4 py-4 flex flex-col gap-3">
+              {messages.length === 0 && !paused && <p className="rounded-xl border border-cra-text/10 bg-cra-card p-3 text-sm leading-relaxed text-cra-text">{spanish ? "Soy el asistente de IA de Claim Remedy. Puedo responder preguntas generales sobre reclamos. Cuénteme qué pasó, o escriba «persona» o «parar» para detener la IA." : "I’m Claim Remedy’s AI assistant. I can answer general claim questions. Tell me what happened, or type “human” or “stop” to pause AI replies."}</p>}
               {messages.map((msg, i) => (
                 <div
                   key={i}
@@ -305,6 +344,17 @@ export default function ChatWidget() {
                   />
                 </div>
               ))}
+
+              {paused && <div role="status" className="rounded-xl border border-cra-text/10 bg-cra-card p-3 text-sm leading-relaxed text-cra-text">
+                <p>{spanish ? "La IA está detenida. No se enviarán más respuestas automáticas en este chat. Use el teléfono o WhatsApp de arriba para comunicarse con nuestro equipo; aún no se ha conectado una persona aquí." : "AI replies are paused. Use the phone or WhatsApp links above to reach our team; a staff member has not joined this chat."}</p>
+                <button type="button" className="mt-3 font-semibold text-cra-blue underline underline-offset-2" onClick={() => {
+                  pausedRef.current = false;
+                  setPaused(false);
+                  setMessages([]);
+                  try { sessionStorage.removeItem("cra_chat_paused"); } catch { /* Local fallback. */ }
+                  inputRef.current?.focus();
+                }}>{spanish ? "Reanudar asistente de IA" : "Resume AI assistant"}</button>
+              </div>}
 
               {/* Typing indicator */}
               {loading && (
@@ -330,6 +380,8 @@ export default function ChatWidget() {
               <textarea
                 ref={inputRef}
                 value={input}
+                disabled={paused}
+                maxLength={2000}
                 onChange={(e) => {
                   setInput(e.target.value);
                   e.target.style.height = "auto";
@@ -344,7 +396,7 @@ export default function ChatWidget() {
               />
               <button
                 onClick={handleSend}
-                disabled={!input.trim() || loading}
+                disabled={!input.trim() || paused || (loading && !isHumanOrStopRequest(input))}
                 className="flex-shrink-0 w-9 h-9 rounded-xl bg-[#2563eb] text-white flex items-center justify-center disabled:opacity-40 hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
                 aria-label={spanish ? "Enviar" : "Send"}
               >

@@ -1,18 +1,18 @@
-import { googleMapsUrl, googleRating, totalGoogleReviewCount } from "@/data/reviews";
+import { googleMapsUrl } from "@/data/reviews";
 
 export default function LocalBusinessSchema() {
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": ["InsuranceAgency", "LocalBusiness", "ProfessionalService"],
+        "@type": "ProfessionalService",
         "@id": "https://claimremedyadjusters.com/#business",
         name: "Claim Remedy Adjusters",
         url: "https://claimremedyadjusters.com",
         logo: "https://claimremedyadjusters.com/brand_assets/logo.png",
         image: "https://claimremedyadjusters.com/brand_assets/logo.png",
         description:
-          "Licensed Florida Public Adjusters representing homeowners and commercial property owners. We fight for the settlement you deserve on hurricane, water, fire, roof, and mold damage claims. No recovery, no fee.",
+          "Florida public adjusters representing homeowners and commercial property owners on property insurance claims. Claim reviews in English and Spanish from our Miami Lakes office.",
         telephone: "+13057331670",
         email: "office@cradjusters.com",
         address: {
@@ -65,12 +65,11 @@ export default function LocalBusinessSchema() {
           "@type": "Place",
           name: "Miami Lakes, Florida",
         },
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: googleRating,
-          reviewCount: totalGoogleReviewCount,
-          bestRating: "5",
-          worstRating: "1",
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: "+13057331670",
+          contactType: "customer service",
+          availableLanguage: ["English", "Spanish"],
         },
       },
       {
@@ -79,6 +78,7 @@ export default function LocalBusinessSchema() {
         url: "https://claimremedyadjusters.com",
         name: "Claim Remedy Adjusters",
         publisher: { "@id": "https://claimremedyadjusters.com/#business" },
+        inLanguage: ["en-US", "es-US"],
       },
     ],
   };

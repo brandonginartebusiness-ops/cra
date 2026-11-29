@@ -1,3 +1,4 @@
+import { getLanguageAlternates } from "@/i18n/routes";
 import type { Metadata } from "next";
 import AreasContent from "./AreasContent";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     url: "https://claimremedyadjusters.com/areas",
     images: ["/opengraph-image"],
   },
-  alternates: { canonical: "https://claimremedyadjusters.com/areas" },
+  alternates: { canonical: "https://claimremedyadjusters.com/areas", languages: getLanguageAlternates("/areas") },
 };
 
 export default function AreasPage() {

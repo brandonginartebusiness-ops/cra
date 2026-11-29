@@ -1,3 +1,4 @@
+import { getLanguageAlternates } from "@/i18n/routes";
 import type { Metadata } from "next";
 import ServicesContent from "./ServicesContent";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     url: "https://claimremedyadjusters.com/services",
     images: ["/opengraph-image"],
   },
-  alternates: { canonical: "https://claimremedyadjusters.com/services" },
+  alternates: { canonical: "https://claimremedyadjusters.com/services", languages: getLanguageAlternates("/services") },
 };
 
 export default function ServicesPage() {

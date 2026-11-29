@@ -1,6 +1,8 @@
 import { MetadataRoute } from "next";
 import { execSync } from "node:child_process";
 import { allSlugs } from "@/data/cities";
+import { clientStories } from "@/data/client-stories";
+import { getLanguageAlternates, localizedRoutePairs } from "@/i18n/routes";
 
 const BASE = "https://claimremedyadjusters.com";
 
@@ -55,6 +57,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/privacy", "src/app/(site)/privacy/page.tsx", "yearly", 0.3],
     ["/es", "src/app/(es)/es/page.tsx", "weekly", 0.9],
     ["/es/contact", "src/app/(es)/es/contact/page.tsx", "monthly", 0.8],
+    ["/client-stories", "src/data/client-stories.ts", "monthly", 0.8],
   ];
 
   const routes: MetadataRoute.Sitemap = staticRoutes.map(
@@ -63,6 +66,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: lastModified(file),
       changeFrequency,
       priority,
+      alternates: { languages: getLanguageAlternates(path || "/") },
     })
   );
 
@@ -73,7 +77,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: cityLastMod,
     changeFrequency: "monthly",
     priority: 0.7,
+    alternates: { languages: getLanguageAlternates(`/areas/${slug}`) },
   }));
 
-  return [...routes, ...cityRoutes];
+  const existing = new Set(routes.map(route => route.url));
+  const spanishRoutes: MetadataRoute.Sitemap = localizedRoutePairs
+    .filter(({ es }) => !existing.has(`${BASE}${es}`))
+    .map(({ es }) => ({
+      url: `${BASE}${es}`,
+      lastModified: lastModified(es.includes("/services/") ? "src/data/es-services.ts" : es.includes("/areas/") ? "src/data/es-cities.ts" : `src/app/(es)${es}/page.tsx`),
+      changeFrequency: "monthly",
+      priority: 0.7,
+      alternates: { languages: getLanguageAlternates(es) },
+    }));
+  const storyRoutes: MetadataRoute.Sitemap = clientStories.map(({ slug }) => ({
+    url: `${BASE}/client-stories/${slug}`,
+    lastModified: lastModified("src/data/client-stories.ts"),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+  return [...routes, ...cityRoutes, ...spanishRoutes, ...storyRoutes];
 }

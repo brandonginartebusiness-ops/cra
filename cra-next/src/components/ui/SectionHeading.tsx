@@ -24,7 +24,7 @@ export default function SectionHeading({
   dark = false,
   as: HeadingTag = "h2",
 }: Props) {
-  const labelColor = dark ? "text-cra-sky" : accent === "teal" ? "text-cra-teal" : "text-cra-blue";
+  const labelColor = dark ? "text-cra-sky" : accent === "teal" ? "text-cra-teal" : "text-cra-blue-text";
   const headingColor = dark ? "text-[#f0f0f5]" : "text-[#1a1a2e]";
   const subheadingColor = dark ? "text-[#c0c0d0]" : "text-[#3a3a52]";
 

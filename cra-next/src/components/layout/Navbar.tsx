@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { services } from "@/data/services";
 import { cities } from "@/data/cities";
 import LangToggle from "@/components/layout/LangToggle";
+import { spanishServiceLinks, spanishAreaLinks } from "@/i18n/routes";
 
 // Featured cities surfaced directly in the Areas dropdown (the rest live on /areas).
 const FEATURED_CITY_SLUGS = [
@@ -35,11 +36,6 @@ const simpleLinks = [
   { label: "FAQ", href: "/faq" },
 ];
 
-const spanishServiceLinks = [
-  { label: "Tipos de reclamación", href: "/es#services" },
-  { label: "Fotos de inspecciones", href: "/es#project-photos" },
-  { label: "Resultados de clientes", href: "/es#results" },
-];
 const spanishSimpleLinks = [
   { label: "Proceso", href: "/es#process" },
   { label: "Nosotros", href: "/es#about" },
@@ -231,9 +227,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const isEs = pathname === "/es" || pathname.startsWith("/es/");
   const localizedServices = isEs ? spanishServiceLinks : serviceLinks;
-  const localizedAreas = isEs
-    ? areaLinks.map((area) => ({ ...area, label: `${area.label} (en inglés)` }))
-    : areaLinks;
+  const localizedAreas = isEs ? spanishAreaLinks : areaLinks;
   const localizedLinks = isEs ? spanishSimpleLinks : simpleLinks;
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
@@ -289,6 +283,7 @@ export default function Navbar() {
   return (
     <>
       <nav
+        aria-label={isEs ? "Navegación principal" : "Main navigation"}
         className={`fixed top-0 left-0 right-0 z-50 transition-[padding,box-shadow] duration-300 ${
           scrolled ? "bg-[#1a1a2e] shadow-lg py-3" : "bg-[#1a1a2e] py-5"
         }`}
@@ -308,7 +303,7 @@ export default function Navbar() {
 
           {/* Desktop links */}
           <ul
-            className="hidden lg:flex items-center gap-5"
+            className="hidden xl:flex items-center gap-5"
             onClick={(event) => {
               if (isEs && (event.target as HTMLElement).closest("a")) setOpenMenu(null);
             }}
@@ -318,7 +313,7 @@ export default function Navbar() {
               id="services"
               label={isEs ? "Servicios" : "Services"}
               items={localizedServices}
-              allHref={isEs ? "/es#services" : "/services"}
+              allHref={isEs ? "/es/services" : "/services"}
               allLabel={isEs ? "Todos los servicios" : "All services"}
             />
             <Dropdown
@@ -326,8 +321,8 @@ export default function Navbar() {
               id="areas"
               label={isEs ? "Zonas" : "Areas"}
               items={localizedAreas}
-              allHref="/areas"
-              allLabel={isEs ? `Ver las ${cities.length} zonas (en inglés)` : `View all ${cities.length} areas`}
+              allHref={isEs ? "/es/areas" : "/areas"}
+              allLabel={isEs ? "Ver todas las zonas" : `View all ${cities.length} areas`}
             />
             {localizedLinks.map((l) => (
               <li key={l.href}>
@@ -357,7 +352,7 @@ export default function Navbar() {
             <button
               ref={menuTriggerRef}
               onClick={() => setOpen(!open)}
-              className="lg:hidden flex flex-col gap-1.5 p-2 min-h-[44px] min-w-[44px] items-center justify-center cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
+              className="xl:hidden flex flex-col gap-1.5 p-2 min-h-[44px] min-w-[44px] items-center justify-center cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]/60"
               aria-label={isEs ? (open ? "Cerrar menú" : "Abrir menú") : (open ? "Close menu" : "Open menu")}
               aria-expanded={open}
               aria-controls="mobile-menu"
@@ -391,7 +386,7 @@ export default function Navbar() {
         }}
         aria-hidden={!open}
         inert={!open}
-        className={`fixed inset-0 z-40 bg-[#1a1a2e] overflow-y-auto transition-opacity duration-300 lg:hidden ${
+        className={`fixed inset-0 z-40 bg-[#1a1a2e] overflow-y-auto transition-opacity duration-300 xl:hidden ${
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       >
@@ -402,7 +397,7 @@ export default function Navbar() {
             id="services"
             label={isEs ? "Servicios" : "Services"}
             items={localizedServices}
-            allHref={isEs ? "/es#services" : "/services"}
+            allHref={isEs ? "/es/services" : "/services"}
             allLabel={isEs ? "Todos los servicios" : "All services"}
           />
           <MobileGroup
@@ -410,8 +405,8 @@ export default function Navbar() {
             id="areas"
             label={isEs ? "Zonas" : "Areas"}
             items={localizedAreas}
-            allHref="/areas"
-            allLabel={isEs ? `Ver las ${cities.length} zonas (en inglés)` : `View all ${cities.length} areas`}
+            allHref={isEs ? "/es/areas" : "/areas"}
+            allLabel={isEs ? "Ver todas las zonas" : `View all ${cities.length} areas`}
           />
           {localizedLinks.map((l) => (
             <li key={l.href}>

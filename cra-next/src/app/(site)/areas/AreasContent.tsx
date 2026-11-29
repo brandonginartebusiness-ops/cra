@@ -8,7 +8,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import FloridaMap from "@/components/ui/FloridaMap";
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import { cities, type CityData } from "@/data/cities";
-import { googleRating, googleReviewsUrl, totalGoogleReviewCount } from "@/data/reviews";
+import { googleRating, googleReviewsUrl, totalGoogleReviewCount, googleReviewsCheckedAt, googleReviewsCheckedLabel } from "@/data/reviews";
 
 // Preferred county display order — South Florida first, then by region tier
 const COUNTY_ORDER = [
@@ -149,7 +149,9 @@ export default function AreasContent() {
                     suffix="★"
                     className="font-bebas font-bold text-3xl text-cra-blue"
                   />
-                  <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="block text-[length:calc(0.65rem*var(--cra-type-scale))] uppercase tracking-wider text-cra-muted mt-1 underline underline-offset-4">{totalGoogleReviewCount} Google reviews</a>
+                  <p className="mt-1 text-xs text-cra-muted">{totalGoogleReviewCount} Google reviews</p>
+                  <p className="mt-2 text-xs leading-relaxed text-cra-muted"><time dateTime={googleReviewsCheckedAt}>As of {googleReviewsCheckedLabel}</time></p>
+                  <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-cra-blue underline underline-offset-4">See current reviews on Google<span className="sr-only"> (opens in a new tab)</span> ↗</a>
                 </div>
               </div>
               <a

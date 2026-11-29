@@ -1,6 +1,6 @@
 import Image from "next/image";
 import LeadCaptureForm from "@/components/ui/LeadCaptureForm";
-import { googleRating, googleReviewsUrl, totalGoogleReviewCount } from "@/data/reviews";
+import { googleRating, googleReviewsUrl, totalGoogleReviewCount, googleReviewsCheckedAt } from "@/data/reviews";
 
 export default function Hero() {
   return (
@@ -31,6 +31,7 @@ export default function Hero() {
               <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs text-cra-sky underline underline-offset-4">
                 {googleRating.toFixed(1)} Google rating · {totalGoogleReviewCount} reviews
               </a>
+              <p className="mt-1 text-xs leading-relaxed text-cra-on-dark-muted"><time dateTime={googleReviewsCheckedAt}>As of September 14, 2026 · See current reviews</time></p>
             </div>
           </div>
         </div>

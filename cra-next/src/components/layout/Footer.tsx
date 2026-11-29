@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { services } from "@/data/services";
 import { cities } from "@/data/cities";
+import { spanishServiceLinks, spanishAreaLinks } from "@/i18n/routes";
 
 const COMPANY_LINKS: [string, string][] = [
   ["Process", "/process"],
@@ -23,17 +24,12 @@ const SPANISH_COMPANY_LINKS: [string, string][] = [
   ["Proceso", "/es#process"],
   ["Nosotros", "/es#about"],
   ["Reseñas", "/es#reviews"],
-  ["¿Necesito un ajustador público? (en inglés)", "/do-i-need-a-public-adjuster"],
+  ["Cómo podemos ayudar", "/es/services"],
   ["Preguntas frecuentes", "/es#faq"],
   ["Contacto", "/es/contact"],
 ];
 
-const SPANISH_SERVICE_LINKS: [string, string][] = [
-  ["Tipos de reclamación", "/es#services"],
-  ["Fotos de inspecciones", "/es#project-photos"],
-  ["Resultados de clientes", "/es#results"],
-  ["Honorarios", "/es#pricing"],
-];
+const SPANISH_SERVICE_LINKS: [string, string][] = spanishServiceLinks.map(({ label, href }) => [label, href]);
 
 // Top service areas surfaced in the footer (full list lives on /areas).
 const FOOTER_CITY_SLUGS = [
@@ -99,9 +95,9 @@ export default function Footer() {
   const serviceLinks = isEs
     ? SPANISH_SERVICE_LINKS
     : services.map((s) => [s.title, s.href] as [string, string]);
-  const areaLinks = footerCities.map(
-    (c) => [isEs ? `${c.city} (en inglés)` : c.city, `/areas/${c.slug}`] as [string, string]
-  );
+  const areaLinks = isEs
+    ? spanishAreaLinks.map(({ label, href }) => [label, href] as [string, string])
+    : footerCities.map((c) => [c.city, `/areas/${c.slug}`] as [string, string]);
 
   return (
     <footer className="bg-[#1a1a2e] pt-12 pb-20 sm:pb-5">
@@ -119,22 +115,22 @@ export default function Footer() {
             />
             <p className="text-xs text-white/70 leading-relaxed max-w-[220px]">
               {isEs
-                ? "Ajustadores públicos con licencia en Florida. Defendemos a los propietarios, nunca a las aseguradoras. Si no recuperamos, no cobramos."
-                : "Licensed Florida public adjusters. We fight for homeowners — never insurance companies. No recovery, no fee."}
+                ? "Ajustadores públicos con licencia en Florida. Representamos a propietarios en sus reclamaciones de daños. Consulta inicial gratis; honorarios según contrato."
+                : "Licensed Florida public adjusters representing property owners in damage claims. Free initial consultation; representation fees are set out in your contract."}
             </p>
           </div>
 
           <FooterColumn
             heading={isEs ? "Servicios" : "Services"}
             links={serviceLinks}
-            allHref={isEs ? "/es#services" : "/services"}
+            allHref={isEs ? "/es/services" : "/services"}
             allLabel={isEs ? "Todos los servicios" : "All services"}
           />
           <FooterColumn
             heading={isEs ? "Zonas de servicio" : "Service Areas"}
             links={areaLinks}
-            allHref="/areas"
-            allLabel={isEs ? "Todas las zonas (en inglés)" : "All areas"}
+            allHref={isEs ? "/es/areas" : "/areas"}
+            allLabel={isEs ? "Todas las zonas" : "All areas"}
           />
           <FooterColumn heading={isEs ? "Empresa" : "Company"} links={isEs ? SPANISH_COMPANY_LINKS : COMPANY_LINKS} />
 
@@ -159,7 +155,7 @@ export default function Footer() {
             </div>
             <FooterColumn
               heading="Legal"
-              links={isEs ? [["Política de privacidad (en inglés)", "/privacy"]] : LEGAL_LINKS}
+              links={isEs ? [["Política de privacidad", "/es/privacy"]] : LEGAL_LINKS}
             />
           </div>
         </div>
@@ -197,8 +193,8 @@ export default function Footer() {
           <p className="text-[length:calc(11px*var(--cra-type-scale))] text-white/70 leading-relaxed max-w-4xl">
             <strong className="text-white/60">{isEs ? "Aviso:" : "Disclaimer:"}</strong>{" "}
             {isEs
-              ? "Los resultados de casos mencionados en este sitio (incluidos los montos específicos recuperados) corresponden a clientes individuales en circunstancias particulares. Los resultados varían según los hechos de la reclamación, la póliza de seguro, la legislación aplicable y otros factores. Los resultados anteriores no garantizan resultados futuros. Este sitio no ofrece asesoramiento legal. El uso de este sitio no crea una relación entre abogado y cliente."
-              : "Case results referenced on this website (including any specific recovery amounts) describe outcomes for individual clients in specific circumstances. Individual case results vary based on the facts of the claim, the insurance policy, applicable law, and other factors. Past results do not guarantee future outcomes. This website does not provide legal advice. No attorney-client relationship is created by use of this site."}
+              ? "El contenido de este sitio ofrece información general sobre reclamaciones de propiedad. La cobertura y los resultados dependen de los hechos, la póliza y la legislación aplicable. Las fotos y experiencias de otros clientes no garantizan un resultado para su caso. Este sitio no ofrece asesoramiento legal. La representación y los honorarios se establecen mediante un contrato."
+              : "This website provides general information about property claims. Coverage and outcomes depend on the facts, the policy, and applicable law. Photos and other clients’ experiences do not guarantee a result for your claim. This website does not provide legal advice. Representation and fees are established through a contract."}
           </p>
           <div className="flex flex-col sm:flex-row justify-between items-center gap-1 text-xs text-white/70">
             <p>&copy; {new Date().getFullYear()} Claim Remedy Adjusters. {isEs ? "Todos los derechos reservados." : "All rights reserved."}</p>

@@ -9,11 +9,11 @@ const CANONICAL = "https://claimremedyadjusters.com/do-i-need-a-public-adjuster"
 export const metadata: Metadata = {
   title: "Do I Need a Public Adjuster in FL?",
   description:
-    "Honest guide to whether you need a public adjuster in Florida — the signs that you do, when you may not, and exactly what it costs. Florida fee caps explained (20% / 10% post-emergency). No recovery, no fee.",
+    "Decide whether a public adjuster may help with your Florida property claim. Compare roles, review fee questions and request a free conversation.",
   openGraph: {
     title: "Do I Need a Public Adjuster? Cost & When to Hire One in Florida",
     description:
-      "When hiring a Florida public adjuster is worth it, when it isn't, and what it costs under Florida's fee caps. A licensed public adjuster explains.",
+      "Understand when a public adjuster may help, when you may not need one, and what to ask before engaging a representative.",
     url: CANONICAL,
     images: ["/opengraph-image"],
   },
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Do I Need a Public Adjuster? Cost & When to Hire One in Florida",
     description:
-      "When a Florida public adjuster is worth it, when it isn't, and what it costs under Florida's 20% / 10% fee caps.",
+      "Questions to consider before hiring a Florida public adjuster: claim scope, fees, documentation and available next steps.",
     images: ["/opengraph-image"],
   },
   alternates: { canonical: CANONICAL },
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const SIGNS: { title: string; body: string; href?: string; cta?: string }[] = [
   {
     title: "Your claim was denied",
-    body: "A denial letter is rarely the final word. Carriers deny for predictable, often beatable reasons — wear-and-tear, disputed cause of loss, or a technicality.",
+    body: "A written denial explains the insurer’s position. A review can help you understand that explanation and whether relevant documentation is missing.",
     href: "/services/denied-claims",
     cta: "Denied claim help",
   },
@@ -43,7 +43,7 @@ const SIGNS: { title: string; body: string; href?: string; cta?: string }[] = [
   },
   {
     title: "The loss is large or complex",
-    body: "Hurricane, fire, major water damage, or a commercial loss involves layered coverage and big dollars — exactly where documentation expertise pays for itself.",
+    body: "Hurricane, fire, major water damage, or a commercial loss involves layered coverage and big dollars — where an organized claim file and a clear scope of representation can be useful.",
     href: "/services/storm-hurricane",
     cta: "Hurricane & storm claims",
   },
@@ -55,7 +55,7 @@ const SIGNS: { title: string; body: string; href?: string; cta?: string }[] = [
   },
   {
     title: "There's a dispute over the cause or scope",
-    body: "When the insurer says 'pre-existing' or 'maintenance' and you disagree, the difference is worth thousands. We document what's storm-caused and what's covered.",
+    body: "When the insurer says 'pre-existing' or 'maintenance' and you disagree, a review of the cause, evidence and policy may help clarify the disagreement.",
     href: "/services/water-damage",
     cta: "Water damage claims",
   },
@@ -71,22 +71,22 @@ const FAQS: { question: string; answer: string }[] = [
   {
     question: "How much does a public adjuster cost in Florida?",
     answer:
-      "Florida law caps public adjuster fees at 20% of the claim payment you recover. For claims caused by an event the Governor has declared a state of emergency — such as a hurricane — the cap is 10% of the payment for the first year after the declaration (Fla. Stat. 626.854). Claim Remedy Adjusters works on a contingency basis: there is no upfront cost, and you pay nothing unless we recover money on your claim. Fees are exclusive of attorney fees and costs.",
+      "Claim Remedy offers a free initial review. Claim representation uses a contingency agreement; the applicable fee and scope must be explained in writing before you engage us. Appraisal has separate written terms. Ask how any legal fee limits apply to your particular claim.",
   },
   {
     question: "Is hiring a public adjuster worth it?",
     answer:
-      "It depends on your claim. A 2010 Florida state study (OPPAGA Report 10-06) found that policyholders who used a public adjuster recovered substantially more on their claims, on average, than those who did not. A public adjuster is most worth it when your claim has been denied, underpaid, or is large and complex. For a small, straightforward claim your insurer has already paid in full, you may not need one. Individual results vary by policy, coverage, and the facts of each claim.",
+      "It depends on the complexity of the loss, the information already available and the proposed fee. A review may help if you do not understand a denial or estimate. For a straightforward claim you are satisfied with, you may not need representation. No representative can guarantee a higher payment.",
   },
   {
     question: "Can I hire a public adjuster after I've already filed or been paid?",
     answer:
-      "Yes. You can bring in a public adjuster at any open stage of a claim — including after a denial, after a lowball offer, or to reopen an underpaid claim — as long as you are within your policy's deadlines. We review the carrier's basis for its decision, re-document the loss, and re-present the claim with the evidence the first submission may have lacked.",
+      "You can ask for a review after filing or receiving a payment. Bring your policy, insurer letters and estimates. Whether additional claim presentation is available depends on the facts, policy and applicable deadlines; reopening is not guaranteed.",
   },
   {
     question: "What's the difference between a public adjuster and the insurance company's adjuster?",
     answer:
-      "The insurance company's adjuster works for the insurer and is paid to settle your claim for as little as possible. A public adjuster is licensed by the State of Florida to represent you, the policyholder, and works only for you — documenting the full scope of your loss and negotiating for the payment you are owed.",
+      "The insurance company's adjuster represents the insurer in evaluating the claim. A public adjuster is licensed by the State of Florida to represent you, the policyholder, and works only for you — documenting the full scope of your loss and negotiating for the payment you are owed.",
   },
 ];
 
@@ -246,51 +246,22 @@ export default function DoINeedAPublicAdjusterPage() {
               className="text-center"
             />
             <p className="mt-6 text-base text-[#5a5a72] leading-relaxed max-w-xl mx-auto">
-              Public adjusters in Florida work on contingency — a percentage of
-              what they recover for you. State law sets firm caps on that fee.
+              Ask about the proposed services, fees and any applicable fee limits
+              before signing a representation agreement.
             </p>
           </div>
 
-          {/* Fee cap cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
-            <div className="bg-[#ffffff] border border-[#1a1a2e]/8 rounded-2xl p-8 text-center">
-              <div className="font-bebas font-bold text-6xl text-cra-blue leading-none mb-3">20%</div>
-              <p className="font-semibold text-[#1a1a2e] mb-2">Standard claims</p>
-              <p className="text-sm text-[#5a5a72] leading-relaxed">
-                The maximum fee on most claims — a share of the payment we recover
-                for you.
-              </p>
-            </div>
-            <div className="bg-[#ffffff] border border-cra-blue/30 rounded-2xl p-8 text-center shadow-[0_0_40px_rgba(37,99,235,0.10)]">
-              <div className="font-bebas font-bold text-6xl text-cra-blue leading-none mb-3">10%</div>
-              <p className="font-semibold text-[#1a1a2e] mb-2">Declared-emergency claims</p>
-              <p className="text-sm text-[#5a5a72] leading-relaxed">
-                The cap drops to 10% for claims tied to a Governor-declared state
-                of emergency (e.g. a hurricane), for one year after the
-                declaration.
-              </p>
-            </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <article className="rounded-2xl border border-cra-border bg-cra-card p-7">
+              <h3 className="font-serif text-2xl text-cra-text">Free initial review</h3>
+              <p className="mt-4 text-sm leading-relaxed text-cra-muted">Discuss your claim, the available documentation and possible next steps before deciding whether to hire a representative.</p>
+            </article>
+            <article className="rounded-2xl border border-cra-border bg-cra-card p-7">
+              <h3 className="font-serif text-2xl text-cra-text">Written representation terms</h3>
+              <p className="mt-4 text-sm leading-relaxed text-cra-muted">For claim representation, CRA works on contingency: no recovery, no fee. Your agreement explains the fee and scope. Appraisal engagements have separately explained written terms.</p>
+            </article>
           </div>
-
-          <div className="bg-[#ffffff] rounded-2xl border border-cra-blue/30 shadow-[0_0_40px_rgba(37,99,235,0.12)] p-8 text-center mb-6">
-            <p className="font-bebas font-bold text-3xl text-cra-blue tracking-tight mb-2">
-              $0 upfront. No recovery, no fee.
-            </p>
-            <p className="text-sm text-[#5a5a72] leading-relaxed max-w-lg mx-auto">
-              You pay nothing out of pocket to get started, and nothing at all
-              unless we recover money on your claim. The fee comes out of the
-              settlement — never your wallet first.
-            </p>
-          </div>
-
-          <p className="text-xs text-[#8888a0] leading-relaxed">
-            Fee caps are set by Fla. Stat. 626.854(11) and are exclusive of
-            attorney fees and costs. A 2010 Florida state study (OPPAGA Report
-            10-06) found policyholders who used a public adjuster recovered
-            substantially more on their claims, on average, than those who did
-            not. Individual results vary by policy, coverage, and the facts of
-            each claim — past results do not guarantee future outcomes.
-          </p>
+          <p className="mt-6 text-sm leading-relaxed text-cra-muted">A claim review does not guarantee coverage or a higher payment. For official consumer guidance, <a href="https://myfloridacfo.com/division/consumers/storm/public-adjusters" target="_blank" rel="noopener noreferrer" className="font-semibold text-cra-blue-text underline underline-offset-4">read the Florida DFS public adjuster overview</a>.</p>
         </div>
       </section>
 

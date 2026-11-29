@@ -27,9 +27,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Public Adjuster Miami | Claim Remedy Adjusters",
-    description:
-      "Licensed Florida Public Adjusters. We fight for the settlement you deserve. No recovery, no fee.",
     images: ["/opengraph-image"],
   },
   alternates: {

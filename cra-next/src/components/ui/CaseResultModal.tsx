@@ -8,9 +8,8 @@ import { googleReviewsUrl } from "@/data/reviews";
 export interface ModalResult {
   layoutId: string;
   type: string;
-  initial?: number;
-  initialLabel?: string;
-  recovered: number;
+  storySlug?: string;
+  summary?: string;
   review?: {
     text: string;
     author: string;
@@ -50,9 +49,6 @@ export default function CaseResultModal({ result, onClose }: Props) {
     };
   }, [result]);
 
-  const initialDisplay = result?.initialLabel ??
-    (result?.initial !== undefined ? `$${result.initial.toLocaleString("en-US")}` : "");
-
   return (
     <dialog
       ref={dialogRef}
@@ -90,7 +86,7 @@ export default function CaseResultModal({ result, onClose }: Props) {
             type="button"
             autoFocus
             onClick={onClose}
-            aria-label="Close case result"
+            aria-label="Close client account"
             className="absolute top-3 right-3 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-cra-text/5 text-cra-muted transition-colors hover:bg-cra-text/10 hover:text-cra-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cra-blue"
           >
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -99,23 +95,10 @@ export default function CaseResultModal({ result, onClose }: Props) {
           </button>
 
           <h2 id={titleId} className="mb-6 pr-12 text-sm font-bold uppercase tracking-widest text-cra-blue">
-            {result.type} result
+            {result.type} · Client account
           </h2>
 
-          <div className="mb-6 grid gap-4 border-b border-cra-border pb-6 sm:grid-cols-2">
-            {initialDisplay && (
-              <div>
-                <p className="mb-1 text-xs text-cra-muted">Initial offer</p>
-                <p className="text-xl font-semibold text-cra-muted line-through">{initialDisplay}</p>
-              </div>
-            )}
-            <div>
-              <p className="mb-1 text-xs text-cra-muted">Final recovery</p>
-              <p className="font-bebas text-3xl font-bold leading-tight tracking-tight text-cra-teal">
-                ${result.recovered.toLocaleString("en-US")}
-              </p>
-            </div>
-          </div>
+          {result.summary && <p className="mb-6 text-sm leading-relaxed text-cra-muted">{result.summary}</p>}
 
           {result.review && <>
           <blockquote className="mb-5 text-sm italic leading-relaxed text-cra-muted">
@@ -128,6 +111,8 @@ export default function CaseResultModal({ result, onClose }: Props) {
           <p className="mb-6 text-xs text-cra-muted">Google review{result.review.isExcerpt ? " excerpt" : ""}{result.review.timeAgo ? ` · ${result.review.timeAgo}` : ""}</p>
           </>}
 
+          {result.storySlug && <Link href={`/client-stories/${result.storySlug}`} onClick={onClose} className="mb-5 inline-flex min-h-11 items-center text-sm font-semibold text-cra-blue underline underline-offset-4">Read the full client account →</Link>}
+          <p className="mb-5 text-xs leading-relaxed text-cra-muted">This account is based on the client’s review. Individual experiences and claim outcomes vary.</p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <a
               href={result.review?.googleReviewUrl ?? googleReviewsUrl}

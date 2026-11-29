@@ -1,3 +1,5 @@
+import type { LeadAttribution } from "@/lib/leadAttribution";
+
 export interface LeadFormData {
   full_name: string;
   phone: string;
@@ -6,6 +8,8 @@ export interface LeadFormData {
   help_type: string;
   message?: string;
   service_page: string;
+  locale?: "en" | "es";
+  attribution?: LeadAttribution | null;
 }
 
 export interface LeadRecord extends LeadFormData {

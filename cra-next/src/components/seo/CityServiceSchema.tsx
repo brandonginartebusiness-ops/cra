@@ -15,7 +15,7 @@ export default function CityServiceSchema({ city }: Props) {
         "@id": `${url}#service`,
         serviceType: "Public Adjusting",
         name: `Public Adjuster in ${city.city}, Florida`,
-        description: `Licensed Florida public adjuster representing ${city.city} property owners on hurricane, water, fire, roof, and mold damage insurance claims. No recovery, no fee.`,
+        description: `Florida public adjuster serving ${city.city} property owners with property insurance claim reviews. Discuss damage documentation, insurer offers and denials.`,
         provider: { "@id": "https://claimremedyadjusters.com/#business" },
         areaServed: {
           "@type": "City",
@@ -27,15 +27,6 @@ export default function CityServiceSchema({ city }: Props) {
           },
         },
         url,
-        offers: {
-          "@type": "Offer",
-          priceSpecification: {
-            "@type": "PriceSpecification",
-            price: "0",
-            priceCurrency: "USD",
-            description: "No recovery, no fee — contingency basis",
-          },
-        },
         category: city.commonDamageTypes.map((d) => d.label),
       },
       {

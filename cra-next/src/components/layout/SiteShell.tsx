@@ -7,6 +7,7 @@ import TransitionWrapper from "@/components/ui/TransitionWrapper";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import TrackingScripts from "@/components/analytics/TrackingScripts";
+import ContactAnalytics from "@/components/analytics/ContactAnalytics";
 import PreconnectHints from "@/components/analytics/PreconnectHints";
 import MotionProvider from "@/components/ui/MotionProvider";
 
@@ -17,6 +18,7 @@ export default function SiteShell({ children, locale = "en" }: { children: React
   return (
     <>
       <TrackingScripts />
+      <ContactAnalytics />
       <PreconnectHints />
       <a
         href="#main-content"

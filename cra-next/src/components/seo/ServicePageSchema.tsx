@@ -1,5 +1,3 @@
-import { googleRating, totalGoogleReviewCount } from "@/data/reviews";
-
 interface Props {
   /** Service page title, e.g. "Water Damage Claims" */
   title: string;
@@ -29,22 +27,6 @@ export default function ServicePageSchema({ title, slug, description }: Props) {
         provider: { "@id": "https://claimremedyadjusters.com/#business" },
         areaServed: { "@type": "State", name: "Florida" },
         url,
-        offers: {
-          "@type": "Offer",
-          priceSpecification: {
-            "@type": "PriceSpecification",
-            price: "0",
-            priceCurrency: "USD",
-            description: "No recovery, no fee — contingency basis",
-          },
-        },
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: googleRating,
-          reviewCount: totalGoogleReviewCount,
-          bestRating: "5",
-          worstRating: "1",
-        },
       },
       {
         "@type": "BreadcrumbList",

@@ -6,11 +6,11 @@ import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 export const metadata: Metadata = {
   title: "Florida Public Adjuster Reviews",
   description:
-    "Verified Google reviews and real case recoveries from Florida homeowners and businesses represented by Claim Remedy Adjusters. Hurricane, water, roof, mold, commercial, and denied claim results.",
+    "Read selected Google reviews and sourced client stories about Claim Remedy Adjusters. Explore roof, water, hurricane, mold, commercial, and denied claim experiences.",
   openGraph: {
-    title: "Florida Public Adjuster Reviews & Case Results — Claim Remedy Adjusters",
+    title: "Florida Public Adjuster Reviews & Client Stories — Claim Remedy Adjusters",
     description:
-      "Verified Google reviews and real case recoveries from Florida homeowners we've helped recover fair insurance settlements.",
+      "Selected client reviews in their original wording, with links to the Google source and clearly dated rating information.",
     url: "https://claimremedyadjusters.com/reviews",
     images: ["/opengraph-image"],
   },
@@ -26,7 +26,7 @@ export default function ReviewsPage() {
           { name: "Reviews", path: "/reviews" },
         ]}
       />
-      <div className="pt-24 bg-[#f5f3f0]">
+      <div className="pt-24 bg-cra-bg">
         <ReviewsContent />
       </div>
     </PageTransition>

@@ -1,38 +1,24 @@
 import Script from "next/script";
 import { META_PIXEL_ID } from "@/lib/meta";
-
-const GA4_MEASUREMENT_ID = "G-X5LQHW4BZR";
+import { GA4_MEASUREMENT_ID } from "@/lib/tracking";
 
 export default function TrackingScripts() {
   if (process.env.NODE_ENV !== "production") return null;
 
   const metaPixelId = META_PIXEL_ID;
-  const googleAdsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_ID;
   const tiktokPixelId = process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID;
   const clarityId = process.env.NEXT_PUBLIC_MS_CLARITY_ID;
   const callRailAccountId = process.env.NEXT_PUBLIC_CALLRAIL_ACCOUNT_ID;
 
   return (
     <>
-      {/* GA4 + Meta Pixel load lazily (post-load/idle) rather than
-          afterInteractive: on throttled mobile, loading them in the
-          interactive window contends for the main thread/network and inflates
-          LCP. PageView still fires reliably on load; server-side Conversions
-          API remains the durable attribution path for actual leads. */}
+      {/* External SDKs remain lazy. ContactAnalytics initializes the lightweight
+          Google command queue first, using query-free page context. */}
       <Script
         id="gtag-src"
         src={`https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}`}
         strategy="lazyOnload"
       />
-      <Script id="gtag-init" strategy="lazyOnload">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '${GA4_MEASUREMENT_ID}');
-          ${googleAdsId ? `gtag('config', '${googleAdsId}');` : ""}
-        `}
-      </Script>
 
       {metaPixelId ? (
         <>

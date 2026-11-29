@@ -3,9 +3,10 @@
 import { useState, useRef, useEffect, type FormEvent, type ChangeEvent } from "react";
 import { m } from "framer-motion";
 import { fadeInUp } from "@/lib/animations";
-import { trackLead } from "@/lib/tracking";
+import { trackLead, trackEvent } from "@/lib/tracking";
+import { captureAttribution, type LeadAttribution } from "@/lib/leadAttribution";
 import { getDict, type Locale } from "@/i18n/dictionaries";
-import { googleRating, googleReviewsUrl, totalGoogleReviewCount } from "@/data/reviews";
+import { googleRating, googleReviewsUrl, totalGoogleReviewCount, googleReviewsCheckedAt } from "@/data/reviews";
 
 interface LeadCaptureFormProps {
   servicePage: string;
@@ -76,6 +77,12 @@ export default function LeadCaptureForm({
   const [uploadingFiles, setUploadingFiles] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [leadId, setLeadId] = useState<number | null>(null);
+  const leadTokenRef = useRef<string | null>(null);
+  const eventIdRef = useRef<string | null>(null);
+  const attributionRef = useRef<LeadAttribution | null>(null);
+  const formStartedRef = useRef(false);
+  const canEnrichRef = useRef(false);
+  const honeypotRef = useRef({ website: "", company: "" });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const step2HeadingRef = useRef<HTMLHeadingElement>(null);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -85,6 +92,17 @@ export default function LeadCaptureForm({
   const resetFocusRef = useRef(false);
   const savingDetails = status === "step2-submitting";
   const detailsBusy = savingDetails || uploadingFiles;
+
+  const reportFormError = (errorType: "validation" | "network" | "server" | "rate_limit" | "upload", field = "form", step = "initial") => {
+    trackEvent("form_error", { form_id: "claim_review", service_page: servicePage, locale, form_step: step, error_type: errorType, field });
+  };
+
+  const markFormStarted = () => {
+    if (formStartedRef.current) return;
+    formStartedRef.current = true;
+    attributionRef.current = captureAttribution();
+    trackEvent("form_start", { form_id: "claim_review", service_page: servicePage, locale, form_step: "initial" });
+  };
 
   // Move focus to the new step's heading so keyboard/screen-reader users
   // aren't silently dropped when one <form> unmounts and the next mounts.
@@ -106,10 +124,11 @@ export default function LeadCaptureForm({
     const newErrors: FieldErrors = {};
     if (!formData.phone.trim()) {
       newErrors.phone = t.errPhoneRequired;
-    } else if (formData.phone.replace(/\D/g, "").length < 10) {
+    } else if (!/^[+\d\s().-]+$/.test(formData.phone) || formData.phone.replace(/\D/g, "").length < 10 || formData.phone.replace(/\D/g, "").length > 15) {
       newErrors.phone = t.errPhoneInvalid;
     }
     setErrors(newErrors);
+    if (newErrors.phone) reportFormError("validation", "phone");
     return Object.keys(newErrors).length === 0;
   };
 
@@ -131,12 +150,14 @@ export default function LeadCaptureForm({
 
     const remainingSlots = MAX_FILES - attachments.length;
     if (picked.length > remainingSlots) {
+      reportFormError("upload", "attachment", "details");
       setUploadError(t.errSlots(MAX_FILES, remainingSlots));
       e.target.value = "";
       return;
     }
     for (const f of picked) {
       if (f.size > MAX_FILE_SIZE) {
+        reportFormError("upload", "attachment", "details");
         setUploadError(t.errTooBig(f.name));
         e.target.value = "";
         return;
@@ -154,6 +175,7 @@ export default function LeadCaptureForm({
         fd.append("files", f);
         const res = await fetch("/api/leads/upload", { method: "POST", body: fd });
         if (!res.ok) {
+          reportFormError("upload", "attachment", "details");
           // 413 = body too large (may not carry a JSON body). Show the size error
           // rather than failing silently.
           if (res.status === 413) {
@@ -171,6 +193,7 @@ export default function LeadCaptureForm({
         setAttachments((prev) => [...prev, ...uploadedAll]);
       }
     } catch {
+      reportFormError("upload", "attachment", "details");
       setUploadError(t.errUploadRetry);
     } finally {
       setUploadingFiles(false);
@@ -183,10 +206,9 @@ export default function LeadCaptureForm({
   };
 
   const submitLead = async (final: boolean) => {
-    const eventId =
-      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const eventId = eventIdRef.current ?? crypto.randomUUID();
+    eventIdRef.current = eventId;
+    attributionRef.current ??= captureAttribution();
 
     try {
       const response = await fetch("/api/leads", {
@@ -206,50 +228,58 @@ export default function LeadCaptureForm({
           step: final ? "complete" : "initial",
           attachments: attachments.length > 0 ? attachments : undefined,
           lead_id: final ? leadId : undefined,
+          lead_token: final ? leadTokenRef.current : undefined,
+          attribution: attributionRef.current,
+          ...honeypotRef.current,
         }),
       });
 
-      if (!response.ok) throw new Error("Submission failed");
+      if (!response.ok) {
+        reportFormError(response.status === 429 ? "rate_limit" : response.status < 500 ? "validation" : "server", "form", final ? "details" : "initial");
+        return false;
+      }
 
       // Capture the row id from Step 1 so Step 2 updates it instead of inserting again.
-      const data = (await response.json().catch(() => ({}))) as { leadId?: number | null };
+      const data = (await response.json().catch(() => ({}))) as { leadId?: number | null; leadToken?: string; saved?: boolean; captured?: boolean; enriched?: boolean };
+      if (!data.saved && !data.captured) return false;
       if (typeof data.leadId === "number" && leadId === null) {
         setLeadId(data.leadId);
       }
-
-      const trimmedName = formData.fullName.trim();
-      const spaceIdx = trimmedName.indexOf(" ");
-      const firstName = spaceIdx === -1 ? trimmedName : trimmedName.slice(0, spaceIdx);
-      const lastName = spaceIdx === -1 ? "" : trimmedName.slice(spaceIdx + 1).trim();
+      if (data.leadToken) leadTokenRef.current = data.leadToken;
+      if (!final) canEnrichRef.current = Boolean(data.saved && data.leadId && data.leadToken);
 
       // Only fire client-side Meta pixel Lead event on the FIRST submit. Step 2 is
       // server-side enrichment and shouldn't dedupe a second Lead event.
-      if (!final || leadId === null) {
+      if (!final && data.saved && !data.enriched) {
         void trackLead({
           eventId,
-          email: formData.email,
-          phone: formData.phone,
-          firstName,
-          lastName,
-          state: "FL",
+          saved: true,
+          servicePage,
+          locale,
         });
       }
       return true;
     } catch {
+      reportFormError("network", "form", final ? "details" : "initial");
       return false;
     }
   };
 
-  const handleStep1 = async (e: FormEvent) => {
+  const handleStep1 = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (requestPendingRef.current) return;
+    markFormStarted();
+    for (const name of ["website", "company"] as const) {
+      const input = e.currentTarget.elements.namedItem(name);
+      honeypotRef.current[name] = input instanceof HTMLInputElement ? input.value : "";
+    }
     if (!validateStep1()) return;
     requestPendingRef.current = true;
     setStatus("submitting");
     const ok = await submitLead(false);
     requestPendingRef.current = false;
     if (ok) {
-      setStatus("step2");
+      setStatus(canEnrichRef.current ? "step2" : "success");
     } else {
       setStatus("error");
     }
@@ -286,6 +316,10 @@ export default function LeadCaptureForm({
     setUploadError(null);
     setErrors({});
     setLeadId(null);
+    leadTokenRef.current = null;
+    eventIdRef.current = null;
+    formStartedRef.current = false;
+    canEnrichRef.current = false;
     resetFocusRef.current = true;
     setStatus("idle");
   };
@@ -348,6 +382,7 @@ export default function LeadCaptureForm({
         id="claim-form"
         aria-busy={savingDetails}
         onSubmit={handleStep2}
+        onInvalidCapture={() => reportFormError("validation", "email", "details")}
         method="post"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -389,6 +424,7 @@ export default function LeadCaptureForm({
             id="email"
             name="email"
             autoComplete="email"
+            maxLength={254}
             value={formData.email}
             onChange={handleChange}
             className={`${inputClass} border-cra-text/12`}
@@ -585,6 +621,7 @@ export default function LeadCaptureForm({
       id="claim-form"
       aria-busy={status === "submitting"}
       onSubmit={handleStep1}
+      onFocusCapture={markFormStarted}
       method="post"
       initial="hidden"
       whileInView="visible"
@@ -622,6 +659,7 @@ export default function LeadCaptureForm({
           onChange={handleChange}
           disabled={status === "submitting"}
           autoComplete="name"
+          maxLength={120}
           className={`${inputClass} border-cra-text/12`}
           placeholder={t.namePlaceholder}
         />
@@ -641,6 +679,8 @@ export default function LeadCaptureForm({
           onChange={handleChange}
           disabled={status === "submitting"}
           autoComplete="tel"
+          maxLength={30}
+          aria-required="true"
           inputMode="tel"
           aria-invalid={errors.phone ? true : undefined}
           aria-describedby={errors.phone ? "phone-error" : undefined}
@@ -659,6 +699,7 @@ export default function LeadCaptureForm({
           id="message"
           name="message"
           rows={2}
+          maxLength={2000}
           value={formData.message}
           onChange={handleChange}
           disabled={status === "submitting"}
@@ -698,13 +739,14 @@ export default function LeadCaptureForm({
         <span aria-hidden="true">⭐</span>
         <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="text-center underline underline-offset-4 hover:text-cra-blue">
           {t.reviewProof(totalGoogleReviewCount, googleRating)}
+          <span className="mt-1 block text-xs"><time dateTime={googleReviewsCheckedAt}>{locale === "es" ? "Al 14 de septiembre de 2026 · Ver reseñas actuales" : "As of September 14, 2026 · See current reviews"}</time></span>
         </a>
       </p>
 
       {/* TCPA opt-in */}
       <p className="text-xs text-cra-dim leading-relaxed text-center">
         {t.tcpa}{" "}
-        <a href="/privacy" className="underline underline-offset-2 text-cra-muted hover:text-cra-blue">{t.privacyLink}</a>
+        <a href={locale === "es" ? "/es/privacy" : "/privacy"} className="underline underline-offset-2 text-cra-muted hover:text-cra-blue">{t.privacyLink}</a>
       </p>
     </m.form>
   );

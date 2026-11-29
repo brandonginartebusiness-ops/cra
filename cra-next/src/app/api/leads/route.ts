@@ -4,6 +4,9 @@ import { sendMetaCapiLead } from '@/lib/metaCapi';
 import { sendLeadSms } from '@/lib/twilioSms';
 import { buildReviewRequestUrl } from '@/lib/reviewRequest';
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout';
+import { attributionNote, safePagePath } from '@/lib/leadAttribution';
+import { createLeadToken, verifyLeadToken } from '@/lib/leadSecurity';
+import { cities } from '@/data/cities';
 
 // Default Hobby/Pro ceiling is 10-15s — this route awaits an outbound email
 // send before falling back to a best-effort SMS/CAPI fan-out, so give it
@@ -35,12 +38,13 @@ function checkLeadsRateLimit(ip: string): boolean {
   return true;
 }
 
-setInterval(() => {
+const rateLimitCleanup = setInterval(() => {
   const now = Date.now();
   for (const [ip, entry] of leadsRateLimitMap) {
     if (now > entry.resetAt) leadsRateLimitMap.delete(ip);
   }
 }, LEADS_RATE_WINDOW_MS);
+rateLimitCleanup.unref?.();
 
 function parseCookies(header: string | null): Record<string, string> {
   if (!header) return {};
@@ -74,6 +78,7 @@ const VALID_HELP_TYPES = new Set(['denied', 'underpaid', 'new_claim', 'protect',
 const VALID_SERVICE_PAGES = new Set([
   // service pages
   'storm-hurricane', 'water-damage', 'fire-smoke', 'roof-claims', 'appraisal', 'contact', 'homepage',
+  'mold-claims', 'denied-claims', 'commercial-property', 'do-i-need-a-public-adjuster', 'services', 'areas',
   // spanish (/es) pages
   'es-homepage', 'es-contact',
   // city area pages
@@ -84,6 +89,13 @@ const VALID_SERVICE_PAGES = new Set([
   'st-petersburg', 'clearwater', 'sarasota', 'fort-myers', 'naples', 'orlando',
   'jacksonville', 'tallahassee', 'gainesville', 'daytona-beach', 'ocala', 'key-west',
 ]);
+for (const city of cities) {
+  VALID_SERVICE_PAGES.add(city.slug);
+  VALID_SERVICE_PAGES.add(`es-area-${city.slug}`);
+}
+for (const page of [...VALID_SERVICE_PAGES]) {
+  if (!page.startsWith('es-')) VALID_SERVICE_PAGES.add(`es-${page}`);
+}
 
 /**
  * Build the persisted message, folding ZIP + "already filed?" into the existing
@@ -91,7 +103,7 @@ const VALID_SERVICE_PAGES = new Set([
  * Deterministic from the request body, so Step 1 (insert) and Step 2 (update)
  * produce the same string — the enrichment update never clobbers these extras.
  */
-function composeLeadMessage(body: Record<string, unknown>): string | null {
+function composeLeadMessage(body: Record<string, unknown>, existingMessage?: string | null): string | null {
   const base = typeof body.message === 'string' ? body.message.trim() : '';
   const extras: string[] = [];
   if (typeof body.zip === 'string' && body.zip.trim()) {
@@ -99,7 +111,14 @@ function composeLeadMessage(body: Record<string, unknown>): string | null {
   }
   if (body.filed_claim === 'yes') extras.push('Already filed a claim: Yes');
   else if (body.filed_claim === 'no') extras.push('Already filed a claim: No');
-  const composed = [base, extras.length ? extras.join(' · ') : '']
+  // Enrichment retains the original saved attribution rather than trusting a
+  // later request to rewrite its first touch. No new database columns required.
+  const marker = '[Website attribution]\n';
+  let sourceNote = attributionNote(body.attribution);
+  if (existingMessage?.includes(marker)) {
+    try { sourceNote = attributionNote(JSON.parse(existingMessage.slice(existingMessage.lastIndexOf(marker) + marker.length))); } catch { /* Old records may lack attribution. */ }
+  }
+  const composed = [base, extras.length ? extras.join(' · ') : '', sourceNote]
     .filter(Boolean)
     .join('\n\n');
   return composed || null;
@@ -125,11 +144,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).length > 32_768) {
+      return NextResponse.json({ error: 'Payload too large' }, { status: 413 });
+    }
+    let body;
+    try { body = JSON.parse(rawBody); } catch {
+      return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+    }
 
     // Honeypot — bots fill hidden fields, humans don't
     if (body.website || body.company) {
-      return NextResponse.json({ message: 'Lead submitted successfully' }, { status: 201 });
+      return NextResponse.json({ message: 'Lead submitted successfully', saved: false }, { status: 201 });
+    }
+
+    for (const key of ['phone', 'service_page', 'full_name', 'email', 'claim_number', 'zip', 'message', 'help_type', 'filed_claim', 'locale', 'step']) {
+      if (body[key] !== undefined && typeof body[key] !== 'string') {
+        return NextResponse.json({ error: 'Invalid field type' }, { status: 400 });
+      }
     }
 
     const { phone, service_page } = body;
@@ -138,6 +173,13 @@ export async function POST(request: NextRequest) {
         { error: 'Missing required fields' },
         { status: 400 }
       );
+    }
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (!/^[+\d\s().-]+$/.test(phone) || phoneDigits.length < 10 || phoneDigits.length > 15) {
+      return NextResponse.json({ error: 'Invalid phone number' }, { status: 400 });
+    }
+    if (body.step && body.step !== 'initial' && body.step !== 'complete') {
+      return NextResponse.json({ error: 'Invalid step' }, { status: 400 });
     }
 
     // Field length caps — only check fields that were provided
@@ -180,6 +222,9 @@ export async function POST(request: NextRequest) {
 
     // Validate attachments shape if provided
     let attachments: Array<{ name: string; path: string; size: number; type: string }> = [];
+    if (body.attachments !== undefined && !Array.isArray(body.attachments)) {
+      return NextResponse.json({ error: 'Invalid attachments' }, { status: 400 });
+    }
     if (Array.isArray(body.attachments) && body.attachments.length > 0) {
       if (body.attachments.length > 5) {
         return NextResponse.json({ error: 'Too many attachments' }, { status: 400 });
@@ -195,6 +240,12 @@ export async function POST(request: NextRequest) {
             typeof (a as { type: unknown }).type === 'string'
         )
         .slice(0, 5);
+      if (attachments.length !== body.attachments.length || attachments.some((a) =>
+        a.name.length > 180 || a.type.length > 100 || !Number.isFinite(a.size) || a.size <= 0 || a.size > 4 * 1024 * 1024 ||
+        !/^\d{4}-\d{2}-\d{2}\/[0-9a-f-]{36}\/\d+-[a-zA-Z0-9._-]{1,80}$/.test(a.path)
+      )) {
+        return NextResponse.json({ error: 'Invalid attachment metadata' }, { status: 400 });
+      }
     }
 
     // Step 2 ("complete") with a lead_id from Step 1 → UPDATE the existing row,
@@ -207,18 +258,26 @@ export async function POST(request: NextRequest) {
     const isEnrichmentUpdate = body.step === 'complete' && leadId !== null;
 
     if (isEnrichmentUpdate) {
+      const secret = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+      if (!verifyLeadToken(body.lead_token, leadId, secret)) {
+        return NextResponse.json({ error: 'Invalid or expired request. Please share additional details with our team.' }, { status: 403 });
+      }
+      const { data: existing, error: lookupError } = await supabaseServer.from('leads').select('id,message').eq('id', leadId).single();
+      if (lookupError || !existing) {
+        return NextResponse.json({ error: 'Unable to find the original request' }, { status: 404 });
+      }
       const updatePayload: Record<string, unknown> = {};
       if (body.full_name) updatePayload.full_name = body.full_name;
       if (body.email) updatePayload.email = body.email;
       if (body.claim_number) updatePayload.claim_number = body.claim_number;
       if (body.help_type) updatePayload.help_type = body.help_type;
       if (body.message || body.zip || body.filed_claim) {
-        updatePayload.message = composeLeadMessage(body);
+        updatePayload.message = composeLeadMessage(body, existing.message);
       }
       if (attachments.length > 0) updatePayload.attachments = attachments;
 
       if (Object.keys(updatePayload).length === 0) {
-        return NextResponse.json({ message: 'Nothing to update', leadId }, { status: 200 });
+        return NextResponse.json({ message: 'Nothing to update', leadId, saved: true, enriched: true }, { status: 200 });
       }
 
       const { error: updateError } = await supabaseServer
@@ -231,7 +290,12 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Failed to update lead' }, { status: 500 });
       }
 
-      return NextResponse.json({ message: 'Lead enriched', leadId }, { status: 200 });
+      return NextResponse.json({ message: 'Lead enriched', leadId, saved: true, enriched: true }, { status: 200 });
+    }
+    // Optional details must never silently become a second new lead if the
+    // original request was captured by email during a database outage.
+    if (body.step === 'complete') {
+      return NextResponse.json({ error: 'Share additional details with our team by phone or WhatsApp.' }, { status: 400 });
     }
 
     // Otherwise: INSERT a new row (Step 1 or single-step submit).
@@ -250,16 +314,27 @@ export async function POST(request: NextRequest) {
       attachments,
     };
 
-    const { data: inserted, error } = await supabaseServer
-      .from('leads')
-      .insert([payload])
-      .select('id')
-      .single();
+    let inserted: { id: number } | null = null;
+    let error: { code?: string; message?: string } | null = null;
+    try {
+      const result = await supabaseServer
+        .from('leads')
+        .insert([payload])
+        .select('id')
+        .abortSignal(AbortSignal.timeout(8_000))
+        .single();
+      inserted = result.data;
+      error = result.error;
+    } catch {
+      // Missing configuration and thrown connection errors must also reach the
+      // email fallback, rather than exit before the team's copy can be captured.
+      error = { code: 'CONNECTION_ERROR', message: 'Database capture unavailable' };
+    }
 
     // Safety net: if the DB write fails, DON'T bail here. Fall through and try to
     // deliver the lead via email/SMS so a database outage can never silently
     // swallow a paid lead. The final response is based on whether email got through.
-    const dbFailed = Boolean(error);
+    const dbFailed = Boolean(error) || !Number.isSafeInteger(inserted?.id);
     if (error) {
       console.error('Supabase insert error:', error.code, error.message);
     }
@@ -277,25 +352,21 @@ export async function POST(request: NextRequest) {
       firstIp(request.headers.get('x-forwarded-for')) ??
       request.headers.get('x-real-ip');
     const userAgent = request.headers.get('user-agent');
-    const referer = request.headers.get('referer');
-    const origin = request.headers.get('origin');
-    const eventSourceUrl =
-      referer ||
-      (origin ? `${origin}/${body.service_page || ''}`.replace(/\/$/, '') : '') ||
-      `https://claimremedyadjusters.com/${body.service_page || ''}`.replace(/\/$/, '');
+    let sourcePath = '/';
+    try { sourcePath = safePagePath(new URL(request.headers.get('referer') || '').pathname); } catch { /* No referrer. */ }
+    const eventSourceUrl = `https://claimremedyadjusters.com${sourcePath}`;
 
     // Email is the capture mechanism when the DB is down, so await it explicitly
     // and track delivery. SMS + CAPI stay best-effort and never block the response.
     let emailDelivered = false;
     try {
-      await sendEmailNotification(body, attachments, { dbFailed, leadId: newLeadId });
-      emailDelivered = true;
+      emailDelivered = await sendEmailNotification({ ...body, message: composeLeadMessage(body) }, attachments, { dbFailed, leadId: newLeadId });
     } catch (emailError) {
       console.error('Email notification failed:', emailError);
     }
 
     await Promise.allSettled([
-      eventId
+      eventId && !dbFailed
         ? sendMetaCapiLead({
             eventId,
             eventSourceUrl,
@@ -337,7 +408,13 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json(
-      { message: 'Lead submitted successfully', leadId: newLeadId },
+      {
+        message: 'Lead submitted successfully',
+        leadId: newLeadId,
+        saved: !dbFailed,
+        captured: true,
+        leadToken: !dbFailed && newLeadId !== null ? createLeadToken(newLeadId, process.env.SUPABASE_SERVICE_ROLE_KEY || '') : null,
+      },
       { status: 201 }
     );
   } catch (err) {
@@ -382,7 +459,7 @@ async function sendEmailNotification(
 
   if (!resendApiKey || resendApiKey === 're_PLACEHOLDER_GET_FROM_RESEND') {
     console.warn('[leads] RESEND_API_KEY not configured — email notification skipped');
-    return;
+    return false;
   }
 
   const helpTypeLabels: Record<string, string> = {
@@ -531,4 +608,5 @@ async function sendEmailNotification(
     const errorData = await response.text();
     throw new Error(`Resend API error: ${response.status} — ${errorData}`);
   }
+  return true;
 }
