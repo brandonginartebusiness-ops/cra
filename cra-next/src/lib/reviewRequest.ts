@@ -1,12 +1,13 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { googleReviewsUrl } from "@/data/reviews";
+import { fetchWithTimeout } from "./fetchWithTimeout";
 
 /**
  * Review-request engine.
  *
  * When a claim closes, Brandon clicks a signed link in the lead-notification
- * email. That hits /api/review-request, which texts + emails THAT client a
- * clean, compliant Google-review ask. This is the cheapest engine for the
+ * email. That opens a confirmation page; only an explicit form submission
+ * texts + emails THAT client a Google-review ask. This is the engine for the
  * steady native-Google-review velocity that drives local-pack ranking.
  *
  * Compliance: this targets an EXISTING, already-served client (post-service
@@ -34,6 +35,30 @@ export function verifyLeadToken(leadId: number | string, token: string): boolean
   } catch {
     return false;
   }
+}
+
+/** Fresh, browser-bound confirmation, separate from the durable emailed link. */
+export function createReviewConfirmation(leadId: number | string, nonce: string, now = Date.now()): string | null {
+  const secret = process.env.REVIEW_REQUEST_SECRET;
+  if (!secret || !/^[a-f0-9]{64}$/.test(nonce)) return null;
+  const expires = now + 15 * 60 * 1000;
+  const signature = createHmac("sha256", secret).update(`review-confirm:${leadId}:${nonce}:${expires}`).digest("hex");
+  return `${expires}.${signature}`;
+}
+
+export function verifyReviewConfirmation(leadId: number | string, nonce: string, confirmation: string, now = Date.now()): boolean {
+  const secret = process.env.REVIEW_REQUEST_SECRET;
+  if (!secret || !/^[a-f0-9]{64}$/.test(nonce)) return false;
+  const match = /^(\d{13})\.([a-f0-9]{64})$/.exec(confirmation);
+  if (!match) return false;
+  const expires = Number(match[1]);
+  if (expires <= now || expires > now + 15 * 60 * 1000) return false;
+  const expected = createHmac("sha256", secret).update(`review-confirm:${leadId}:${nonce}:${expires}`).digest("hex");
+  return timingSafeEqual(Buffer.from(match[2]), Buffer.from(expected));
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
 }
 
 /**
@@ -84,7 +109,7 @@ async function sendReviewSms(phone: string, name: string): Promise<boolean> {
   params.append("Body", body);
 
   const basic = Buffer.from(`${accountSid}:${authToken}`).toString("base64");
-  const res = await fetch(
+  const res = await fetchWithTimeout(
     `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`,
     {
       method: "POST",
@@ -112,7 +137,7 @@ async function sendReviewEmail(email: string, name: string): Promise<boolean> {
 
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 540px; margin: 0 auto; padding: 24px;">
-      <h2 style="color:#1a1a2e; margin-top:0;">Thank you, ${firstName(name)} 🙏</h2>
+      <h2 style="color:#1a1a2e; margin-top:0;">Thank you, ${escapeHtml(firstName(name))} 🙏</h2>
       <p style="color:#33334a; font-size:15px; line-height:1.6;">
         It was our privilege to help with your insurance claim. If you were happy with how
         Claim Remedy Adjusters handled it, would you take 30 seconds to share your experience
@@ -134,7 +159,7 @@ async function sendReviewEmail(email: string, name: string): Promise<boolean> {
     </div>
   `;
 
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await fetchWithTimeout("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -148,7 +173,7 @@ async function sendReviewEmail(email: string, name: string): Promise<boolean> {
     }),
   });
   if (!res.ok) {
-    console.error("[review-request] email failed", res.status, await res.text());
+    console.error("[review-request] email failed", res.status);
     return false;
   }
   return true;

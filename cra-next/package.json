@@ -7,7 +7,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test:leads": "node --test scripts/lead-tracking.test.mjs"
+    "test:leads": "node --test scripts/lead-tracking.test.mjs scripts/review-request.test.mjs",
+    "check:lead-services": "node --env-file=.env.local scripts/check-lead-services.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",

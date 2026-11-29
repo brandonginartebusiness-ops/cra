@@ -77,6 +77,7 @@ export default function LeadCaptureForm({
   const [uploadingFiles, setUploadingFiles] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [leadId, setLeadId] = useState<number | null>(null);
+  const [emailAlertPending, setEmailAlertPending] = useState(false);
   const leadTokenRef = useRef<string | null>(null);
   const eventIdRef = useRef<string | null>(null);
   const attributionRef = useRef<LeadAttribution | null>(null);
@@ -240,8 +241,11 @@ export default function LeadCaptureForm({
       }
 
       // Capture the row id from Step 1 so Step 2 updates it instead of inserting again.
-      const data = (await response.json().catch(() => ({}))) as { leadId?: number | null; leadToken?: string; saved?: boolean; captured?: boolean; enriched?: boolean };
+      const data = (await response.json().catch(() => ({}))) as { leadId?: number | null; leadToken?: string; saved?: boolean; captured?: boolean; enriched?: boolean; emailAccepted?: boolean; notificationSkipped?: boolean };
       if (!data.saved && !data.captured) return false;
+      if (typeof data.emailAccepted === "boolean" && !data.notificationSkipped) {
+        setEmailAlertPending(!data.emailAccepted);
+      }
       if (typeof data.leadId === "number" && leadId === null) {
         setLeadId(data.leadId);
       }
@@ -316,6 +320,7 @@ export default function LeadCaptureForm({
     setUploadError(null);
     setErrors({});
     setLeadId(null);
+    setEmailAlertPending(false);
     leadTokenRef.current = null;
     eventIdRef.current = null;
     formStartedRef.current = false;
@@ -347,9 +352,13 @@ export default function LeadCaptureForm({
           {t.successHeading}
         </h3>
         <p className="text-sm text-cra-muted mb-6">
-          {t.successBodyPre}{" "}
-          {formData.phone || t.youWord}{" "}
-          {t.successBodyPost}
+          {emailAlertPending ? (
+            locale === "es"
+              ? "Su solicitud se guardó, pero no pudimos confirmar el aviso a nuestro equipo. Llámenos o envíenos un mensaje por WhatsApp."
+              : "Your request is saved, but we couldn’t confirm the alert to our team. Please call or send us a WhatsApp message."
+          ) : (
+            <>{t.successBodyPre}{" "}{formData.phone || t.youWord}{" "}{t.successBodyPost}</>
+          )}
         </p>
         <p className="text-xs text-cra-dim mb-3">{t.successNeedSooner}</p>
         <div className="flex items-center justify-center gap-4">

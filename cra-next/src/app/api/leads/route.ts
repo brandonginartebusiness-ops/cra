@@ -3,15 +3,19 @@ import { supabaseServer } from '@/lib/supabaseServer';
 import { sendMetaCapiLead } from '@/lib/metaCapi';
 import { sendLeadSms } from '@/lib/twilioSms';
 import { buildReviewRequestUrl } from '@/lib/reviewRequest';
-import { fetchWithTimeout } from '@/lib/fetchWithTimeout';
+import { fetchJsonWithTimeout } from '@/lib/fetchJsonWithTimeout';
 import { attributionNote, safePagePath } from '@/lib/leadAttribution';
 import { createLeadToken, verifyLeadToken } from '@/lib/leadSecurity';
 import { cities } from '@/data/cities';
+import { createHash } from 'node:crypto';
 
 // Default Hobby/Pro ceiling is 10-15s — this route awaits an outbound email
 // send before falling back to a best-effort SMS/CAPI fan-out, so give it
 // headroom (each outbound call below is itself capped at 10s).
 export const maxDuration = 30;
+const DB_TIMEOUT_MS = 6_000;
+type Attachment = { name: string; path: string; size: number; type: string };
+type EmailAcceptance = { accepted: boolean; messageId?: string };
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -104,24 +108,47 @@ for (const page of [...VALID_SERVICE_PAGES]) {
  * produce the same string — the enrichment update never clobbers these extras.
  */
 function composeLeadMessage(body: Record<string, unknown>, existingMessage?: string | null): string | null {
-  const base = typeof body.message === 'string' ? body.message.trim() : '';
-  const extras: string[] = [];
-  if (typeof body.zip === 'string' && body.zip.trim()) {
-    extras.push(`ZIP: ${body.zip.trim()}`);
-  }
-  if (body.filed_claim === 'yes') extras.push('Already filed a claim: Yes');
-  else if (body.filed_claim === 'no') extras.push('Already filed a claim: No');
   // Enrichment retains the original saved attribution rather than trusting a
   // later request to rewrite its first touch. No new database columns required.
   const marker = '[Website attribution]\n';
+  let previousBase = existingMessage?.trim() || '';
   let sourceNote = attributionNote(body.attribution);
-  if (existingMessage?.includes(marker)) {
-    try { sourceNote = attributionNote(JSON.parse(existingMessage.slice(existingMessage.lastIndexOf(marker) + marker.length))); } catch { /* Old records may lack attribution. */ }
+  const markerIndex = previousBase.lastIndexOf(marker);
+  if (markerIndex >= 0) {
+    try {
+      JSON.parse(previousBase.slice(markerIndex + marker.length));
+      // This was already sanitized when saved; retaining it also preserves an
+      // old first touch that has aged past the browser's capture expiration.
+      sourceNote = previousBase.slice(markerIndex);
+      previousBase = previousBase.slice(0, markerIndex).trimEnd();
+    } catch { /* A literal marker in a customer's message is not metadata. */ }
   }
+  const paragraphs = previousBase.split('\n\n');
+  const previousExtras = paragraphs.at(-1) || '';
+  const hasStoredExtras = /^(?:ZIP: [^\n·]{1,10}(?: · )?)?(?:Already filed a claim: (?:Yes|No))?$/.test(previousExtras) && Boolean(previousExtras);
+  let previousZip = '';
+  let previousFiled = '';
+  if (hasStoredExtras) {
+    previousZip = previousExtras.match(/^ZIP: ([^\n·]{1,10})/)?.[1].trim() || '';
+    previousFiled = previousExtras.includes('Already filed a claim: Yes') ? 'yes' : previousExtras.includes('Already filed a claim: No') ? 'no' : '';
+    paragraphs.pop();
+    previousBase = paragraphs.join('\n\n');
+  }
+  const base = typeof body.message === 'string' ? body.message.trim() : previousBase;
+  const zip = typeof body.zip === 'string' ? body.zip.trim() : previousZip;
+  const filed = typeof body.filed_claim === 'string' ? body.filed_claim : previousFiled;
+  const extras: string[] = [];
+  if (zip) extras.push(`ZIP: ${zip}`);
+  if (filed === 'yes') extras.push('Already filed a claim: Yes');
+  else if (filed === 'no') extras.push('Already filed a claim: No');
   const composed = [base, extras.length ? extras.join(' · ') : '', sourceNote]
     .filter(Boolean)
     .join('\n\n');
   return composed || null;
+}
+
+function canonicalAttachments(attachments: Attachment[]): string {
+  return JSON.stringify(attachments.map(({ path, name, size, type }) => ({ path, name, size, type })).sort((a, b) => a.path.localeCompare(b.path)));
 }
 
 export async function POST(request: NextRequest) {
@@ -158,7 +185,7 @@ export async function POST(request: NextRequest) {
 
     // Honeypot — bots fill hidden fields, humans don't
     if (body.website || body.company) {
-      return NextResponse.json({ message: 'Lead submitted successfully', saved: false }, { status: 201 });
+      return NextResponse.json({ message: 'Lead submitted successfully', saved: false, emailAccepted: false }, { status: 201 });
     }
 
     for (const key of ['phone', 'service_page', 'full_name', 'email', 'claim_number', 'zip', 'message', 'help_type', 'filed_claim', 'locale', 'step']) {
@@ -221,7 +248,7 @@ export async function POST(request: NextRequest) {
     const locale = body.locale === 'es' ? 'es' : 'en';
 
     // Validate attachments shape if provided
-    let attachments: Array<{ name: string; path: string; size: number; type: string }> = [];
+    let attachments: Attachment[] = [];
     if (body.attachments !== undefined && !Array.isArray(body.attachments)) {
       return NextResponse.json({ error: 'Invalid attachments' }, { status: 400 });
     }
@@ -249,7 +276,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Step 2 ("complete") with a lead_id from Step 1 → UPDATE the existing row,
-    // skip side effects (already fired on Step 1). Result: 1 row per lead, not 2.
+    // notify staff about changed details without creating another lead/conversion.
     const leadIdRaw = body.lead_id;
     const leadId =
       typeof leadIdRaw === 'number' || (typeof leadIdRaw === 'string' && /^\d+$/.test(leadIdRaw))
@@ -262,35 +289,55 @@ export async function POST(request: NextRequest) {
       if (!verifyLeadToken(body.lead_token, leadId, secret)) {
         return NextResponse.json({ error: 'Invalid or expired request. Please share additional details with our team.' }, { status: 403 });
       }
-      const { data: existing, error: lookupError } = await supabaseServer.from('leads').select('id,message').eq('id', leadId).single();
+      const { data: existing, error: lookupError } = await supabaseServer.from('leads')
+        .select('id,full_name,phone,email,claim_number,help_type,message,service_page,locale,attachments')
+        .eq('id', leadId).abortSignal(AbortSignal.timeout(DB_TIMEOUT_MS)).single();
       if (lookupError || !existing) {
-        return NextResponse.json({ error: 'Unable to find the original request' }, { status: 404 });
+        return NextResponse.json({ error: 'Unable to load the original request', emailAccepted: false }, { status: lookupError ? 503 : 404 });
       }
       const updatePayload: Record<string, unknown> = {};
-      if (body.full_name) updatePayload.full_name = body.full_name;
-      if (body.email) updatePayload.email = body.email;
-      if (body.claim_number) updatePayload.claim_number = body.claim_number;
-      if (body.help_type) updatePayload.help_type = body.help_type;
-      if (body.message || body.zip || body.filed_claim) {
-        updatePayload.message = composeLeadMessage(body, existing.message);
+      for (const field of ['full_name', 'email', 'claim_number', 'help_type'] as const) {
+        if (typeof body[field] === 'string' && body[field].trim() && body[field].trim() !== existing[field]) {
+          updatePayload[field] = body[field].trim();
+        }
       }
-      if (attachments.length > 0) updatePayload.attachments = attachments;
+      if (typeof body.message === 'string' || typeof body.zip === 'string' || typeof body.filed_claim === 'string') {
+        const nextMessage = composeLeadMessage(body, existing.message);
+        if (nextMessage !== existing.message) updatePayload.message = nextMessage;
+      }
+      const existingAttachments: Attachment[] = Array.isArray(existing.attachments) ? existing.attachments : [];
+      if (attachments.length > 0 && canonicalAttachments(attachments) !== canonicalAttachments(existingAttachments)) updatePayload.attachments = attachments;
 
       if (Object.keys(updatePayload).length === 0) {
-        return NextResponse.json({ message: 'Nothing to update', leadId, saved: true, enriched: true }, { status: 200 });
+        return NextResponse.json({ message: 'Nothing to update', leadId, saved: true, enriched: true, changed: false, emailAccepted: false, notificationSkipped: true }, { status: 200 });
       }
 
       const { error: updateError } = await supabaseServer
         .from('leads')
         .update(updatePayload)
-        .eq('id', leadId);
+        .eq('id', leadId)
+        .abortSignal(AbortSignal.timeout(DB_TIMEOUT_MS));
 
       if (updateError) {
-        console.error('Supabase update error:', updateError.code, updateError.message);
-        return NextResponse.json({ error: 'Failed to update lead' }, { status: 500 });
+        console.error('[leads] update_failed', { leadId, code: updateError.code });
+        return NextResponse.json({ error: 'Failed to update lead', emailAccepted: false }, { status: 500 });
       }
 
-      return NextResponse.json({ message: 'Lead enriched', leadId, saved: true, enriched: true }, { status: 200 });
+      const merged = { ...existing, ...updatePayload };
+      const nextAttachments = updatePayload.attachments ? attachments : existingAttachments;
+      const revision = createHash('sha256').update(JSON.stringify({
+        full_name: merged.full_name, email: merged.email, claim_number: merged.claim_number,
+        help_type: merged.help_type, message: merged.message, attachments: canonicalAttachments(nextAttachments),
+      })).digest('hex');
+      let notification: EmailAcceptance = { accepted: false };
+      try {
+        notification = await sendEmailNotification(merged, nextAttachments, {
+          leadId, kind: 'details', idempotencyKey: `cra-lead-details/${leadId}/${revision}`,
+        });
+      } catch {
+        console.error('[leads] notification_failed', { leadId, kind: 'details' });
+      }
+      return NextResponse.json({ message: 'Lead enriched', leadId, saved: true, enriched: true, changed: true, emailAccepted: notification.accepted }, { status: 200 });
     }
     // Optional details must never silently become a second new lead if the
     // original request was captured by email during a database outage.
@@ -321,7 +368,7 @@ export async function POST(request: NextRequest) {
         .from('leads')
         .insert([payload])
         .select('id')
-        .abortSignal(AbortSignal.timeout(8_000))
+        .abortSignal(AbortSignal.timeout(DB_TIMEOUT_MS))
         .single();
       inserted = result.data;
       error = result.error;
@@ -336,7 +383,7 @@ export async function POST(request: NextRequest) {
     // swallow a paid lead. The final response is based on whether email got through.
     const dbFailed = Boolean(error) || !Number.isSafeInteger(inserted?.id);
     if (error) {
-      console.error('Supabase insert error:', error.code, error.message);
+      console.error('[leads] insert_failed', { code: error.code });
     }
 
     const newLeadId = inserted?.id ?? null;
@@ -356,13 +403,13 @@ export async function POST(request: NextRequest) {
     try { sourcePath = safePagePath(new URL(request.headers.get('referer') || '').pathname); } catch { /* No referrer. */ }
     const eventSourceUrl = `https://claimremedyadjusters.com${sourcePath}`;
 
-    // Email is the capture mechanism when the DB is down, so await it explicitly
-    // and track delivery. SMS + CAPI stay best-effort and never block the response.
-    let emailDelivered = false;
+    // Provider acceptance is observable here; recipient delivery is a separate
+    // Resend event. SMS + CAPI remain best-effort and never determine success.
+    let notification: EmailAcceptance = { accepted: false };
     try {
-      emailDelivered = await sendEmailNotification({ ...body, message: composeLeadMessage(body) }, attachments, { dbFailed, leadId: newLeadId });
-    } catch (emailError) {
-      console.error('Email notification failed:', emailError);
+      notification = await sendEmailNotification({ ...body, message: composeLeadMessage(body) }, attachments, { dbFailed, leadId: newLeadId, kind: 'initial' });
+    } catch {
+      console.error('[leads] notification_failed', { leadId: newLeadId, kind: 'initial' });
     }
 
     await Promise.allSettled([
@@ -380,8 +427,8 @@ export async function POST(request: NextRequest) {
               phone: body.phone,
               state: 'FL',
             },
-          }).catch((capiError) => {
-            console.error('[capi] unexpected error', capiError);
+          }).catch(() => {
+            console.error('[capi] unexpected_error', { leadId: newLeadId });
           })
         : Promise.resolve(),
       sendLeadSms({
@@ -392,17 +439,17 @@ export async function POST(request: NextRequest) {
         service_page: body.service_page,
         message: composeLeadMessage(body),
         dbFailed,
-      }).catch((smsError) => {
-        console.error('[twilio] unexpected error', smsError);
+      }).catch(() => {
+        console.error('[twilio] unexpected_error', { leadId: newLeadId });
       }),
     ]);
 
     // If the DB write failed AND we couldn't even email it, the lead is genuinely
     // lost — tell the visitor so they can retry. Otherwise it was captured (via DB
     // and/or email), so return success and keep the visitor on the thank-you path.
-    if (dbFailed && !emailDelivered) {
+    if (dbFailed && !notification.accepted) {
       return NextResponse.json(
-        { error: 'Failed to submit lead' },
+        { error: 'Failed to submit lead', emailAccepted: false },
         { status: 500 }
       );
     }
@@ -413,35 +460,43 @@ export async function POST(request: NextRequest) {
         leadId: newLeadId,
         saved: !dbFailed,
         captured: true,
+        emailAccepted: notification.accepted,
         leadToken: !dbFailed && newLeadId !== null ? createLeadToken(newLeadId, process.env.SUPABASE_SERVICE_ROLE_KEY || '') : null,
       },
       { status: 201 }
     );
-  } catch (err) {
-    console.error('API error:', err);
+  } catch {
+    console.error('[leads] request_failed');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: 'Internal server error', emailAccepted: false },
       { status: 500 }
     );
   }
 }
 
 async function generateAttachmentLinks(
-  attachments: Array<{ name: string; path: string; size: number; type: string }>
+  attachments: Attachment[]
 ): Promise<Array<{ name: string; size: number; signedUrl: string }>> {
   if (attachments.length === 0) return [];
-  // 30-day signed URLs so Brandon can click straight from email
+  // Signing is concurrent and bounded so Storage cannot consume the entire
+  // request deadline and prevent the staff notification from being attempted.
   const expiresIn = 60 * 60 * 24 * 30;
-  const results: Array<{ name: string; size: number; signedUrl: string }> = [];
-  for (const att of attachments) {
-    const { data, error } = await supabaseServer.storage
-      .from('lead-attachments')
-      .createSignedUrl(att.path, expiresIn);
-    if (!error && data?.signedUrl) {
-      results.push({ name: att.name, size: att.size, signedUrl: data.signedUrl });
-    }
+  type SignedAttachment = { name: string; size: number; signedUrl: string };
+  const pending = Promise.all(attachments.map(async (att): Promise<SignedAttachment | null> => {
+    try {
+      const { data, error } = await supabaseServer.storage.from('lead-attachments').createSignedUrl(att.path, expiresIn);
+      return !error && data?.signedUrl ? { name: att.name, size: att.size, signedUrl: data.signedUrl } : null;
+    } catch { return null; }
+  })).then((results) => results.filter((result): result is SignedAttachment => result !== null));
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      pending,
+      new Promise<SignedAttachment[]>((resolve) => { timeout = setTimeout(() => resolve([]), 4_000); }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
   }
-  return results;
 }
 
 function formatBytes(bytes: number): string {
@@ -452,14 +507,14 @@ function formatBytes(bytes: number): string {
 
 async function sendEmailNotification(
   lead: Record<string, string>,
-  attachments: Array<{ name: string; path: string; size: number; type: string }> = [],
-  opts: { dbFailed?: boolean; leadId?: number | null } = {}
-) {
+  attachments: Attachment[] = [],
+  opts: { dbFailed?: boolean; leadId?: number | null; kind?: 'initial' | 'details'; idempotencyKey?: string } = {}
+): Promise<EmailAcceptance> {
   const resendApiKey = process.env.RESEND_API_KEY;
 
   if (!resendApiKey || resendApiKey === 're_PLACEHOLDER_GET_FROM_RESEND') {
     console.warn('[leads] RESEND_API_KEY not configured — email notification skipped');
-    return false;
+    return { accepted: false };
   }
 
   const helpTypeLabels: Record<string, string> = {
@@ -494,19 +549,20 @@ async function sendEmailNotification(
   const helpTypeLabel = helpTypeLabels[lead.help_type] ?? escapeHtml(lead.help_type ?? '');
   const servicePageLabel = servicePageLabels[lead.service_page] ?? escapeHtml(lead.service_page ?? '');
 
-  // "Send review request" CTA — only when the lead was saved (we need its id to
-  // look it up later). One click texts + emails this client a Google-review ask.
+  // This link opens a review/confirmation page; the subsequent explicit POST
+  // is the only action that sends a customer's review request.
   const reviewRequestUrl = opts.leadId != null ? buildReviewRequestUrl(opts.leadId) : null;
   const reviewRequestHtml = reviewRequestUrl
     ? `
         <div style="margin-top: 8px; padding: 16px; background: #0d1f1c; border: 1px solid #134e4a; border-radius: 8px;">
-          <p style="color: #9999aa; font-size: 13px; margin: 0 0 10px;">Closed this claim? Ask for a review with one tap:</p>
-          <a href="${reviewRequestUrl}" style="display: inline-block; background: #0d9488; color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; padding: 12px 22px; border-radius: 6px;">✅ Send review request to ${name || 'this client'}</a>
+          <p style="color: #9999aa; font-size: 13px; margin: 0 0 10px;">Closed this claim? Review the recipient and confirm before sending a review request:</p>
+          <a href="${reviewRequestUrl}" style="display: inline-block; background: #0d9488; color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; padding: 12px 22px; border-radius: 6px;">Review and confirm for ${name || 'this client'}</a>
         </div>
       `
     : '';
 
   const signedAttachments = await generateAttachmentLinks(attachments);
+  const unavailableLinks = attachments.length - signedAttachments.length;
   const attachmentsHtml = signedAttachments.length
     ? `
         <tr>
@@ -516,7 +572,7 @@ async function sendEmailNotification(
               .map(
                 (a) => `
               <div style="margin-bottom: 6px;">
-                <a href="${a.signedUrl}" style="color: #3b82f6; text-decoration: underline;">${escapeHtml(a.name)}</a>
+                <a href="${escapeHtml(a.signedUrl)}" style="color: #3b82f6; text-decoration: underline;">${escapeHtml(a.name)}</a>
                 <span style="color: #666677; font-size: 12px;"> · ${formatBytes(a.size)}</span>
               </div>
             `
@@ -527,12 +583,17 @@ async function sendEmailNotification(
         </tr>
       `
     : '';
+  const attachmentWarning = unavailableLinks > 0
+    ? `<tr><td colspan="2" style="padding:8px 0;color:#fbbf24;">${unavailableLinks} attachment link(s) could not be generated. Check the saved inquiry's attachments in the database.</td></tr>`
+    : '';
+  const notificationTitle = opts.kind === 'details' ? `Updated inquiry #${opts.leadId}` : 'New Lead';
 
   const emailHtml = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
       <div style="background: #0a0a0f; color: #f0f0f5; padding: 24px; border-radius: 12px;">
         ${opts.dbFailed ? `<div style="background:#7f1d1d;color:#ffffff;padding:14px 16px;border-radius:8px;margin-bottom:16px;font-size:14px;line-height:1.5;">⚠️ <strong>DATABASE WRITE FAILED — this lead was NOT saved to your database.</strong><br>Save these details manually now. Your leads database may be down — contact your developer to restore it.</div>` : ''}
-        <h2 style="color: #3b82f6; margin-top: 0;">New Lead — Claim Remedy Adjusters</h2>
+        <h2 style="color: #3b82f6; margin-top: 0;">${notificationTitle} — Claim Remedy Adjusters</h2>
+        ${opts.kind === 'details' ? '<p style="font-size:13px;color:#9999aa;">Additional details for an existing inquiry. This is not a new lead.</p>' : ''}
         <hr style="border-color: #222233;">
         <table style="width: 100%; color: #f0f0f5; font-size: 14px;">
           <tr>
@@ -580,6 +641,7 @@ async function sendEmailNotification(
           </tr>
           ` : ''}
           ${attachmentsHtml}
+          ${attachmentWarning}
         </table>
         ${reviewRequestHtml}
         <hr style="border-color: #222233;">
@@ -590,23 +652,31 @@ async function sendEmailNotification(
     </div>
   `;
 
-  const response = await fetchWithTimeout('https://api.resend.com/emails', {
+  const response = await fetchJsonWithTimeout('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${resendApiKey}`,
+      ...(opts.idempotencyKey ? { 'Idempotency-Key': opts.idempotencyKey } : {}),
     },
     body: JSON.stringify({
       from: 'Claim Remedy Leads <leads@claimremedyadjusters.com>',
       to: ['brandonginartebusiness@gmail.com', 'office@cradjusters.com'],
-      subject: `${opts.dbFailed ? '⚠️ DB DOWN (unsaved) — ' : ''}${lead.locale === 'es' ? '[ES] ' : ''}New Lead: ${name} — ${servicePageLabel}`,
+      subject: `${opts.dbFailed ? '⚠️ DB DOWN (unsaved) — ' : ''}${lead.locale === 'es' ? '[ES] ' : ''}${notificationTitle}: ${name} — ${servicePageLabel}`,
       html: emailHtml,
     }),
-  });
+  }, 8_000);
 
   if (!response.ok) {
-    const errorData = await response.text();
-    throw new Error(`Resend API error: ${response.status} — ${errorData}`);
+    console.error('[leads] notification_rejected', { leadId: opts.leadId ?? null, kind: opts.kind ?? 'initial', status: response.status });
+    return { accepted: false };
   }
-  return true;
+  const result = response.data && typeof response.data === 'object' ? response.data as { id?: unknown } : null;
+  const messageId = typeof result?.id === 'string' && /^[a-zA-Z0-9-]{1,100}$/.test(result.id) ? result.id : null;
+  if (!messageId) {
+    console.error('[leads] notification_unconfirmed', { leadId: opts.leadId ?? null, kind: opts.kind ?? 'initial', status: response.status });
+    return { accepted: false };
+  }
+  console.info('[leads] notification_accepted', { leadId: opts.leadId ?? null, kind: opts.kind ?? 'initial', messageId, status: response.status });
+  return { accepted: true, messageId };
 }
